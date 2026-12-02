@@ -106,9 +106,15 @@
     },
     {
       "q": "Une courbe « Twinteraction » sur le tableau d'activité prouve-t-elle qu'il s'agit des Jumeaux ?",
-      "choices": ["Oui, c'est une preuve définitive", "Oui, seulement sur les grandes cartes", "Non, ce motif n'apparaît jamais sur le tableau", "Non, toute entité peut la produire"],
+      "choices": ["Oui, cela suffit à les confirmer", "Oui, seulement sur les grandes cartes", "Non, ce motif n'apparaît jamais sur le tableau", "Non, toute entité peut la produire"],
       "answer": 3,
       "explain": "Les Jumeaux produisent plus souvent ce motif grâce à leur capacité, mais toute entité peut le créer en enchaînant plusieurs interactions rapidement."
+    },
+    {
+      "q": "Sur une petite ou une moyenne carte, jusqu'à quelle distance les Jumeaux peuvent-ils interagir ?",
+      "choices": ["Environ 2 m", "Environ 4 m", "Environ 8,5 m", "Environ 17 m"],
+      "answer": 2,
+      "explain": "Leur portée étendue va jusqu'à environ 8,5 m sur petite et moyenne carte (environ 17 m sur grande carte), contre environ 2 m pour une entité standard."
     }
   ],
   "changes": [

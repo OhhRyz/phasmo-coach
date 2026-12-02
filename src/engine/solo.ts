@@ -397,6 +397,8 @@ const FACETS: Readonly<Record<string, Readonly<Record<string, Facets>>>> = {
     errance: [
       ['pièce favorite fixe', /chang|toujours la même|jamais déplacée/iu],
       ['s’éloigne peu', /éloigne|rarement|longue errance|reste plus souvent|abords/iu],
+      // l'idée reçue : l'os dans sa pièce favorite ne le désigne pas (un pur hasard)
+      ['os', /(?<!\p{L})os(?!\p{L})/iu],
     ],
   },
   myling: {
@@ -507,8 +509,10 @@ const FACETS: Readonly<Record<string, Readonly<Record<string, Facets>>>> = {
     encens: [
       // 180 s sans pouvoir chasser après un encens, au lieu de 90 s
       ['délai', /180\s?s(?!\p{L})|3 minutes|90\s?s(?!\p{L})|attend(?!s)|rechass|ne lance aucune chasse/iu],
-      // le test du double encens : le second entre 150 et 170 s, puis une chasse dans la minute
-      ['double encens', /150|170|160|2\smin\s40|double|second|deuxième|de nouveau|une première fois/iu],
+      // le test du double encens, en deux temps : le second encens entre 150 et 170 s après le premier, puis une chasse
+      // dans la minute qui suit (deux nombres à retenir, deux questions)
+      ['double encens : quand', /150|170|160|2\smin\s40/iu],
+      ['double encens : la chasse', /(?<![\d,])60\s?s(?!\p{L})|moins d[’']une minute|vingtaine de secondes/iu],
     ],
   },
   // les deux états de l'Obambo (calme, agressif) : quand il en change, ce que chacun vaut, et la chasse plus courte

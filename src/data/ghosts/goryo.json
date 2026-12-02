@@ -101,6 +101,12 @@
       "choices": ["Le Deogen", "Le Goryo", "Les Jumeaux", "Le Deildegast"],
       "answer": 1,
       "explain": "Le Goryo a une vitesse tout à fait standard : 1,7 m/s, avec l'accélération habituelle en ligne de vue. Le Deogen (3,0 → 0,4 m/s à l'approche) et le Deildegast (3,0 → 0,4 m/s selon les objets) n'accélèrent pas en ligne de vue ; les Jumeaux chassent à 1,5 ou 1,9 m/s."
+    },
+    {
+      "q": "L'os se trouve dans la pièce favorite de l'entité. Est-ce un signe du Goryo ?",
+      "choices": ["Oui, c'est un indice fort", "Non, c'est un pur hasard", "Oui, cela suffit à le confirmer", "Non, cela permet de l'écarter"],
+      "answer": 1,
+      "explain": "Idée reçue : l'os peut se trouver dans la pièce favorite de n'importe quelle entité. Cela ne dit rien du Goryo."
     }
   ],
   "changes": [],
