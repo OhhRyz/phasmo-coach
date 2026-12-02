@@ -34,7 +34,7 @@
     "À moins de 10 m : 2,25 m/s si tu bouges, 1,2 m/s si tu restes immobile",
     "Chasse dès 65 % si tu bouges près d'elle, seulement à 45 % si tu restes immobile",
     "Toujours féminine (nom et apparence)",
-    "À moins de 10 m de toi, sa vitesse devient fixe : plus d'accélération en ligne de vue"
+    "À moins de 10 m de toi, pas d'accélération en ligne de vue"
   ],
   "tells": [
     { "text": "Pendant une chasse, dès qu'un joueur est à moins de 10 m, l'entité se déplace à 2,25 m/s si le joueur le plus proche marche et à 1,2 m/s si ce joueur ne bouge pas.", "zeroEvidence": true, "card": 0 },

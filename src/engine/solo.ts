@@ -448,8 +448,8 @@ const FACETS: Readonly<Record<string, Readonly<Record<string, Facets>>>> = {
     vitesse: [
       // à moins de 10 m : 2,25 m/s si tu bouges, 1,2 m/s si tu restes immobile
       ['près', /2,25|1,2(?!\d)|bouge|immobile|marche|t[’']arrêtes|repars|très lent|ralentit soudainement/iu],
-      // dans ce rayon, sa vitesse est fixe : plus d'accélération en ligne de vue
-      ['fixe', /fix[eé]|plus d[’']accélération|ne gagne plus|ne s[’']applique plus|accumul|semble-t-elle disparaître/iu],
+      // dans ce rayon, sa vitesse est fixe : pas d'accélération en ligne de vue
+      ['fixe', /fix[eé]|(?:plus|pas) d[’']accélération|ne gagne plus|ne s[’']applique plus|accumul|semble-t-elle disparaître/iu],
       ['loin', /1,7|plus de 10\s?m|de loin|au-delà/iu],
     ],
   },
@@ -864,7 +864,8 @@ function gist(text: string): ReadonlySet<string> {
  * est-il plus actif ? Quand quelqu'un parle près de l'entité » (une question rédigée) : aucune valeur, aucun objet
  * connu des clés (voir factKeys), et pourtant le même fait. Deux phrases sur la même entité disent le même fait
  * quand l'une reprend les deux tiers des mots porteurs de l'autre, ou la moitié s'il y en a trois au moins
- * (« Immobile et silencieux, il ne te détecte pas (sauf s'il te percute par hasard) », « Ne peut pas te détecter si
+ * (« Même en pleine vue, il ne te détecte pas si tu restes immobile et silencieux (sauf s'il te percute par hasard) »,
+ * « Ne peut pas te détecter si
  * tu restes complètement immobile… si l'entité passe sur toi par hasard »). Dans le doute, c'est le même fait : une
  * question en moins ne coûte rien, une réponse déjà lue fausse la copie.
  */
@@ -1965,7 +1966,7 @@ function authoredSeeds(x: Ghost, all: Ghost[]): Seed[] {
     // rien sur les preuves ; et pas de choix entre des noms d'entités (« Qui suspectes-tu ? » : ce serait toujours X)
     if (mentionsEvidence(a.q) || a.choices.some((c) => mentionsEvidence(c))) return
     // ni dans son corrigé (« interaction EMF (écriture, …) ») ; sauf sur la fiche du Mimic, dont les orbes à 0 preuve
-    // sont une capacité : c'est justement ce qu'il faut savoir sans preuve
+    // sont une capacité : c'est justement ce qu'il faut savoir sans preuve (question gardée par le coach, 2 décembre 2026)
     if (x.id !== MIMIC && mentionsEvidence(a.explain)) return
     const explain = leanExplain(a.explain, x, all)
     if (a.choices.every((c) => namesAny(c, all)) || a.choices.some((c) => redact(c, x) !== c)) return

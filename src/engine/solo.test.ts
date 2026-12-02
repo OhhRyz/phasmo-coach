@@ -1361,7 +1361,7 @@ const ONLY_SIGNS: Readonly<Record<string, { sign: RegExp; worth: readonly string
   shade: { sign: /silhouette noire/u, worth: ['q:suffit:shade:1', 'q:suffit:shade:2', 'q:constat:shade:shade:O0', 'q:constat:shade:shade:O1', 'q:constat:shade:shade:O5'] },
   // « Seule entité qui peut annoncer un âge de 90 ans ou plus à la planche Ouija »
   thaye: { sign: /90 ans ou plus/u, worth: ['q:suffit:thaye:1'] },
-  // « Seule à fermer ou toucher une porte de sortie hors chasse et hors événement » : ses observations sont des indices forts
+  // « Seul à fermer ou toucher une porte de sortie hors chasse et hors événement » : ses observations sont des indices forts
   yurei: { sign: /porte de sortie/u, worth: ['q:constat:yurei:yurei:O0', 'q:constat:yurei:yurei:O1'] },
 }
 
@@ -1437,7 +1437,7 @@ const NEVER_AFTER: readonly (readonly [string, RegExp, RegExp, string])[] = [
   ['onryo', /^q:suffit:onryo:1$/u, /^q:auth:onryo:0$/u, '« … éteinte au moins 3 fois » puis « Après combien de flammes éteintes… ? »'],
   // la bonne réponse d'un « lequel de ces signes… ? » est la seule à parler de l'objet de X : il passe avant les autres
   // questions qui en parlent (le disjoncteur du Hantu, la cachette de l'Aswang, les états du Gallu et de l'Obambo)
-  ['hantu', /^q:vf:hantu:hantu:(?:T1|E1)$/u, /^q:sign-of:hantu:0$/u, '« … rallumer le disjoncteur » puis « Buée glacée… quand le disjoncteur est éteint ou cassé »'],
+  ['hantu', /^q:vf:hantu:hantu:(?:T1|E1)$/u, /^q:sign-of:hantu:0$/u, '« … rallumer le disjoncteur » puis « Sa buée est visible… quand le disjoncteur est éteint ou cassé »'],
   ['aswang', /^q:auth:aswang:5$/u, /^q:sign-of:aswang:1$/u, '« L’Aswang t’a trouvé caché… » puis « La chasse s’arrête net… dans une cachette officielle »'],
   ['gallu', /^q:(?:san:gallu:60|spd:gallu:1\.96)$/u, /^q:sign-of:gallu:2$/u, '« … du Gallu en état enragé ? » puis « Enragé : … »'],
   ['obambo', /^q:(?:san|spd):obambo:/u, /^q:sign-of:obambo:0$/u, '« … de l’Obambo en état calme ? » puis « Calme/agressif : bascule… »'],
@@ -2016,7 +2016,7 @@ describe('« Me tester sur X » : tout vient de la fiche de X, rien de faux ni d
       ['moroi', /seuil \(50 %\) standard|standards \(1,7/u, 'le Goryo, le Myling : le seuil du Moroï est bien 50 %'],
       ['deildegast', /seuil \(50 %\) standard|standards \(1,7|Vitesse fixe de 2,5|1,5 ou ~1,9|soit de 1,5/u, 'le seuil du Deildegast est bien 50 %, et 1,5, 1,7, 1,9 et 2,5 m/s sont de ses paliers'],
       ['thaye', /1,53 m\/s|soit de 1,5|Vitesse fixe de 2,5/u, 'des paliers du Thayé (1,525 ; 1,875 ; 2,575 m/s)'],
-      ['dayan', /Vitesse fixe de 2,5/u, 'le Raiju : « sa vitesse devient fixe » est le signe de la Dayan'],
+      ['dayan', /Vitesse fixe de 2,5/u, 'le Raiju : près d’elle, la vitesse de la Dayan est fixe elle aussi (« pas d’accélération en ligne de vue »)'],
       ['kormos', /jusqu’à 80 %/u, 'le Yokai : la tournure du signe du Kormos, « Peut chasser dès 70 % si… »'],
       ['demon', /à portée normale/u, 'le Kormos : sa première moitié est vraie de toute entité'],
       ['jinn', /chasse à 40 %/u, 'le Gallu : un Djinn aussi chasse à 40 %'],
@@ -2108,14 +2108,16 @@ describe('« Me tester sur X » : tout vient de la fiche de X, rien de faux ni d
     expect(sameLineOfSight(sign('moroi', /il accélère en ligne de vue$/u), g('hantu')), 'faux pour le Hantu, qui n’y accélère pas').toBe(false)
     expect(sameLineOfSight(sign('deogen', /^Aucune accélération en ligne de vue/u), g('hantu'))).toBe(true)
     expect(sameLineOfSight(sign('deogen', /^Aucune accélération en ligne de vue/u), g('spirit'))).toBe(false)
-    // un signe à moitié vrai de trop d'entités : celui du Kormos, tant qu'il ne dit pas « même en pleine vue »
-    expect(HALF_TRUE_OF_MANY.test(sign('kormos', /^Immobile et silencieux/u))).toBe(true)
+    // le signe du Kormos : « Immobile et silencieux, il ne te détecte pas » se lisait « caché, sans bouger ni parler », vrai
+    // de toute entité, et servait de mauvaise réponse à vingt-trois fiches. La fiche dit « Même en pleine vue… » depuis le
+    // 2 décembre 2026 (reformulation validée par le coach) : faux de toute autre entité, il se propose de nouveau
+    expect(signsOf(g('kormos')).filter((t) => /^Immobile et silencieux/u.test(norm(t)))).toEqual([])
+    expect(HALF_TRUE_OF_MANY.test(sign('kormos', /^Même en pleine vue, il ne te détecte pas si tu restes immobile et silencieux/u))).toBe(false)
     // … et les listes de mauvaises réponses possibles (mode strict) n'en contiennent plus aucune
     const offered = (id: string) => (['key', 'tell'] as const).flatMap((style) => signVersions(g(id), GHOSTS, style, true).map((o) => norm(o.label)))
     const NOT_OFFERED: readonly (readonly [string, RegExp])[] = [
       ['spirit', /il accélère en ligne de vue/u],
-      ['goryo', /^Immobile et silencieux/u],
-      ['oni', /^Immobile et silencieux|interagit plus souvent/u],
+      ['oni', /interagit plus souvent/u],
       ['demon', /20 % plus courte|réduite de 20 %|à moins de 6 m, 8 m ou 10 m|bascule 1 min/u],
       ['gallu', /état agressif|^Calme\/agressif|^Calme : |^Peut chasser à 65 %/u],
       ['obambo', /^Enragé : |^Affaibli : |état enragé|^Chasse dès 75 %|jusqu’à 80 %|dès 70 %/u],

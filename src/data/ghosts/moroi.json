@@ -67,12 +67,14 @@
   "abilities": [],
   "confirmationTests": [
     {
-      "text": "Si tu constates que l'entité devient plus rapide d'une chasse à l'autre (à mesure que la santé baisse, tant que personne ne prend de pilules pour la faire remonter) tout en ayant l'accélération en ligne de vue, ça peut être un Moroï. Attention : les Jumeaux (une chance sur deux à chaque chasse d'avoir le lent ou le rapide), le Gallu (selon son état : affaibli, normal ou enragé) et l'Obambo (toutes les 2 minutes à la montre du jeu) changent aussi de vitesse et accélèrent aussi en ligne de vue. Sans santé mentale (0 %), le Moroï est déjà au maximum : sa vitesse ne change plus d'une chasse à l'autre. Et les pilules, en faisant remonter la santé, le ralentissent.",
-      "definitive": false
+      "text": "Si tu constates que l'entité devient plus rapide d'une chasse à l'autre (à mesure que la santé baisse, tant que personne ne prend de pilules pour la faire remonter) tout en ayant l'accélération en ligne de vue, c'est un Moroï. Sans santé mentale (0 %), le Moroï est déjà au maximum : sa vitesse ne change plus d'une chasse à l'autre. Et les pilules, en faisant remonter la santé, le ralentissent.",
+      "definitive": true,
+      "card": 2
     },
     {
-      "text": "Après avoir encensé l'entité (encens de rang 1) pendant une chasse, si elle met plus de 5 s à revenir vers toi (en supposant qu'elle puisse encore te détecter), ça peut être un Moroï (7 s). Attention : un Gallu en état affaibli (1,36 m/s) reste lui aussi aveuglé 6 s.",
-      "definitive": false
+      "text": "Encense l'entité pendant une chasse (encens de rang 1) : si l'entité met 7 s à reprendre la poursuite au lieu de 5, c'est un Moroï. Aucune entité ne reste aveuglée aussi longtemps.",
+      "definitive": true,
+      "card": 3
     },
     {
       "text": "Si, après avoir entendu un son paranormal au micro parabolique ou à l'enregistreur de son, tu n'arrives pas à stopper la baisse passive de ta santé mentale en restant dans une pièce éclairée, c'est un Moroï.",
@@ -141,19 +143,19 @@
     },
     {
       "with": "gallu",
-      "why": "Gallu : seule la Spirit Box en commun (EMF 5 + UV au lieu de l'Écriture et des Températures glaciales), mais il imite deux tests du Moroï. En état affaibli, l'encens aveugle le Gallu 6 s, et sa vitesse change d'une chasse à l'autre (1,7 / 1,96 / 1,36 m/s), mais selon le sel, l'encens et le crucifix, pas selon la santé mentale."
+      "why": "Gallu : seule la Spirit Box en commun (EMF 5 + UV au lieu de l'Écriture et des Températures glaciales), mais deux de ses comportements rappellent le Moroï. En état affaibli, l'encens aveugle le Gallu 6 s (7 s pour le Moroï), et sa vitesse change d'une chasse à l'autre (1,7 / 1,96 / 1,36 m/s), mais selon le sel, l'encens et le crucifix, pas selon la santé mentale."
     }
   ],
   "observations": [
     {
-      "text": "D'une chasse à l'autre, l'entité devient de plus en plus rapide à mesure que la santé mentale de l'équipe baisse, et elle accélère encore quand elle te voit.",
+      "text": "D'une chasse à l'autre, l'entité devient de plus en plus rapide à mesure que la santé mentale de l'équipe baisse, et accélère encore quand tu es dans sa ligne de vue.",
       "kind": "hunt",
-      "strength": "strong"
+      "strength": "definitive"
     },
     {
-      "text": "En pleine chasse, tu encenses l'entité (encens de rang 1) : elle reste désorientée nettement plus longtemps que d'habitude, environ 7 s au lieu de 5, avant de reprendre sa traque.",
+      "text": "En pleine chasse, tu encenses l'entité (encens de rang 1) : l'entité reste désorientée nettement plus longtemps que d'habitude, environ 7 s au lieu de 5, avant de reprendre sa traque.",
       "kind": "hunt",
-      "strength": "strong"
+      "strength": "definitive"
     },
     {
       "text": "Après avoir entendu un murmure au micro parabolique, ta santé mentale continue de baisser même quand tu restes dans une pièce éclairée.",
@@ -263,12 +265,12 @@
     "tybayn wiki: wiki_gallu_states_* (aveuglement de 6 s en état affaibli)",
     "https://phasmopedia.com/en/ghosts/moroi/",
     "https://kineticgames.co.uk/news/phasmophobia-v01714-patch-notes",
-    "Retour du coach (700 h de jeu), novembre 2026"
+    "Retour du coach (700 h de jeu), novembre 2026",
+    "Décision du coach, 2 décembre 2026 : les tests « plus rapide d'une chasse à l'autre, avec accélération en ligne de vue » et « 7 s pour revenir après l'encens » sont définitifs, comme chez tybayn"
   ],
   "uncertain": [
     "Les pilules lèvent-elles la malédiction ? Une seule source l'affirme (la malédiction par l'enregistreur de son, si le son est enregistré, est en revanche confirmée).",
     "Test des pilules : un Obambo qui repasse en calme en pleine chasse ralentit aussi ; refais le test en cas de doute.",
-    "Durée d'aveuglement avec un encens de rang 2 ou 3 : non documentée.",
-    "« Plus rapide d'une chasse à l'autre avec accélération en ligne de vue » et « plus de 5 s pour revenir après l'encens » passent souvent pour des tests définitifs ; ils ne le sont pas tout à fait, car les Jumeaux, le Gallu et l'Obambo changent aussi de vitesse d'une chasse à l'autre et accélèrent aussi en ligne de vue, et un Gallu affaibli reste aveuglé 6 s."
+    "Durée d'aveuglement avec un encens de rang 2 ou 3 : non documentée."
   ]
 }

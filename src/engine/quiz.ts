@@ -2246,7 +2246,8 @@ export function sharesMeasure(text: string, o: Ghost): boolean {
  * La tournure d'un signe est-elle celle de l'un des signes de o ? « Plus actif quand on parle près de lui » (le Yokai)
  * face à l'Oni, « plus actif quand plusieurs joueurs sont à proximité » : des joueurs qui parlent près de lui sont des
  * joueurs près de lui. « Vitesse fixe de 2,5 m/s près d'un appareil électronique actif » (le Raiju) face à la Dayan
- * (« sa vitesse devient fixe ») et au Deildegast (« Vitesse fixe pendant toute la chasse »). « Peut chasser jusqu'à
+ * (« À moins de 10 m de toi, pas d'accélération en ligne de vue » : dans ce rayon sa vitesse est fixe, elle aussi) et
+ * au Deildegast (« Vitesse fixe pendant toute la chasse »). « Peut chasser jusqu'à
  * 80 % si l'on parle dans sa pièce » (le Yokai) face au Kormos (« Peut chasser dès 70 % si quelqu'un sprinte… »). La
  * mauvaise réponse se confond alors avec un signe de o, ou paraît à moitié vraie (relevé le 25 novembre 2026).
  *
@@ -2265,7 +2266,7 @@ export function sharesMeasure(text: string, o: Ghost): boolean {
  */
 const TURNS: readonly RegExp[] = [
   /(?<!\p{L})(?:(?:plus|très)\s+acti(?:fs?|ves?)|interagi\p{L}*\s+plus\s+souvent)(?!\p{L})/iu,
-  /(?<!\p{L})vitesse\s+(?:devient\s+)?fixe(?!\p{L})/iu,
+  /(?<!\p{L})(?:vitesse\s+(?:devient\s+)?fixe|pas\s+d[’']accélération\s+en\s+ligne\s+de\s+vue)(?!\p{L})/iu,
   /(?<!\p{L})(?:peu(?:t|vent)\s+chasser|chasse(?:nt)?)\s+(?:à|dès|jusqu[’']à)\s+\d+\s?%/iu,
   /(?<!\p{L})(?:état\s+(?:calme|agressif|enragé|affaibli|normal)(?!\p{L})|(?:calme|agressif|enragé|affaibli)\s*[:/·])/iu,
   /santé[^.;·]*(?<!\p{L})joueurs?\s+proches?(?!\p{L})/iu,
@@ -2447,11 +2448,14 @@ export const TRUE_OF_ALL = /comme toutes les entités|qu[’']à (?:sa|leur) pos
  * 50 % est celui de vingt entités, dont le Moroï, le Revenant et le Deildegast, à qui on les présentait comme faux
  * (relevé le 25 novembre 2026). Et « Ne peut pas allumer les sources de feu » (l'Onryo) : lu « source de feu =
  * flamme », c'est vrai de toute entité (aucune ne rallume une flamme de l'équipement) ; la fiche ne dit pas ce qui
- * les distingue. Et « Immobile et silencieux, il ne te détecte pas » (le Kormos) : sans « même en pleine vue », la
- * phrase se lit « caché, sans bouger ni parler », ce qui est vrai de toute entité ; elle servait de mauvaise réponse à
- * vingt-trois fiches (relevé le 27 novembre 2026 ; à rendre quand la fiche dira ce qui est propre au Kormos).
+ * les distingue.
+ *
+ * (Le signe du Kormos en a fait partie du 27 novembre au 2 décembre 2026 : « Immobile et silencieux, il ne te détecte
+ * pas » se lisait « caché, sans bouger ni parler », ce qui est vrai de toute entité. La fiche dit désormais « Même en
+ * pleine vue, il ne te détecte pas si tu restes immobile et silencieux » : faux de toute autre entité, il se propose
+ * de nouveau.)
  */
-export const HALF_TRUE_OF_MANY = /à portée normale|vitesse[^.:;]*seuil[^.:;]*standards?(?!\p{L})|sources? de feu|immobile et silencieux/iu
+export const HALF_TRUE_OF_MANY = /à portée normale|vitesse[^.:;]*seuil[^.:;]*standards?(?!\p{L})|sources? de feu/iu
 const signCache = new WeakMap<readonly Ghost[], Map<SignStyle, Sign[]>>()
 
 /** Les signes de toutes les entités qui peuvent servir de mauvaise réponse (jamais ceux du Mimic). */

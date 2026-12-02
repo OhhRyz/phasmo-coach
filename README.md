@@ -155,10 +155,11 @@ Deux contrôles de « Me tester sur X » se lancent à la main, après une modif
 
 - **Pièges du coach** : le coach (700 h de jeu) fournira des situations vécues en partie, pour en faire
   des questions pièges et des enquêtes avec indice trompeur volontaire, expliqué à la fin.
-- **Trois tests à trancher** : le site de tybayn marque comme définitifs trois tests que l’app garde
+- **Deux tests à trancher** : le site de tybayn marque comme définitifs deux tests que l’app garde
   pour l’instant comme simples indices, faute de certitude (le sel du Spectre face au Gallu,
-  les changements de vitesse du Hantu face à l’Obambo, les tests du Moroï face aux Jumeaux et au Gallu).
-  L’expérience de jeu du coach tranchera.
+  les changements de vitesse du Hantu face à l’Obambo). L’expérience de jeu du coach tranchera. Il a
+  tranché pour le Moroï le 2 décembre 2026 : ses deux tests (plus rapide d’une chasse à l’autre avec
+  accélération en ligne de vue ; 7 s pour revenir après l’encens) sont définitifs, comme chez tybayn.
 
 Les fiches ont été comparées au site public de la Cheat Sheet (version du jeu v0.19.1.0, octobre 2026),
 lu comme le ferait un visiteur : toutes les données de base concordent. L’app n’appelle jamais ce site.

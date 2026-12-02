@@ -90,6 +90,16 @@ MUTATIONS = {
         LOCK_26,
         [('quiz', "  /santé[^.;·]*(?<!\\p{L})joueurs?\\s+proches?(?!\\p{L})/iu,\n", "  /$^/u,\n")],
     ),
+    'd_dayan': (
+        '« pas d’accélération en ligne de vue » (la Dayan) n’est plus la tournure de « vitesse fixe » : le signe du Raiju lui est proposé',
+        LOCK_25_TRUTH,
+        [('quiz', r"(?:vitesse\s+(?:devient\s+)?fixe|pas\s+d[’']accélération\s+en\s+ligne\s+de\s+vue)(?!\p{L})/iu", r'(?:vitesse\s+(?:devient\s+)?fixe)(?!\p{L})/iu')],
+    ),
+    'd_dayan_facet': (
+        'la table des faits ne reconnaît plus le signe de la Dayan « À moins de 10 m de toi, pas d’accélération en ligne de vue »',
+        'une ligne de fiche que la table des faits',
+        [('solo', r"['fixe', /fix[eé]|(?:plus|pas) d[’']accélération|", r"['fixe', /fix[eé]|plus d[’']accélération|")],
+    ),
     # ---------- les autres garde-fous du mode strict (quiz.ts) ----------
     'n_range': (
         'une vitesse qui change en continu (le Deogen, « 3,0 m/s loin → 0,4 m/s près ») compte pour une plage',
@@ -105,11 +115,6 @@ MUTATIONS = {
         'une phrase qui dit de la ligne de vue ce qui est vrai de X n’est plus écartée que par les règles de forme',
         LOCK_26,
         [('quiz', ' && !sameLineOfSight(s.text, x) && !HALF_TRUE_OF_MANY.test(s.text)))', ' && !HALF_TRUE_OF_MANY.test(s.text)))')],
-    ),
-    'n2_kormos': (
-        '« Immobile et silencieux, il ne te détecte pas » sert de nouveau de mauvaise réponse à vingt-trois fiches',
-        LOCK_26,
-        [('quiz', '|sources? de feu|immobile et silencieux/iu', '|sources? de feu/iu')],
     ),
     # ---------- un signe qui ne peut pas se poser (quiz.ts : signAskable ; solo.ts : askableSeeds) ----------
     'n_unsound': (

@@ -101,6 +101,8 @@ const SNAPSHOT: Record<string, string> = {
   'g:the-mimic:rev:0': '1fwnyh6',
   'g:moroi:test:0': 'qpeq5w',
   'g:moroi:test:1': 'yrxs8x',
+  'g:moroi:test:2': '1iygnbw',
+  'g:moroi:test:3': '9aawko',
   'g:moroi:rev:0': 'sy2sd4',
   'g:moroi:rev:1': 'p4z735',
   'g:deogen:test:0': 'po7n35',

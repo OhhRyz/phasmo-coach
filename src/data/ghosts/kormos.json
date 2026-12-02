@@ -34,7 +34,7 @@
   },
   "summary": "Entité presque aveugle : elle détecte tes déplacements de loin mais ne te voit que si tu bouges à moins de 5 m d'elle.",
   "keyTells": [
-    "Immobile et silencieux, il ne te détecte pas (sauf s'il te percute par hasard)",
+    "Même en pleine vue, il ne te détecte pas si tu restes immobile et silencieux (sauf s'il te percute par hasard)",
     "Détecte tes déplacements : 10 m accroupi, 15 m en marchant, 30 m en sprintant",
     "Ne te voit que si tu bouges à moins de 5 m de lui",
     "Peut chasser dès 70 % si quelqu'un sprinte dans la même pièce que lui"

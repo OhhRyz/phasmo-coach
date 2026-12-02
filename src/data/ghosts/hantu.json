@@ -34,7 +34,7 @@
   },
   "summary": "Une entité du froid : plus la pièce est froide, plus elle est rapide en chasse, et sa buée glacée se voit pendant les chasses quand le disjoncteur est éteint ou cassé.",
   "keyTells": [
-    "Buée glacée visible en chasse quand le disjoncteur est éteint ou cassé",
+    "Sa buée est visible en chasse quand le disjoncteur est éteint ou cassé",
     "1,4 à 2,7 m/s selon la température de la pièce, aucune accélération en ligne de vue",
     "Ne peut pas rallumer le disjoncteur et le coupe plus souvent",
     "En pleine chasse, sa vitesse change d'une pièce à l'autre selon leur température"
