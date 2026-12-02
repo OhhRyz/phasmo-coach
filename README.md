@@ -144,6 +144,13 @@ la licence AGPL : il doit toujours pointer vers ce dépôt public.
 
 Les icônes de l’app se régénèrent avec `node scripts/make-icons.cjs` (Playwright requis).
 
+Deux contrôles de « Me tester sur X » se lancent à la main, après une modification du moteur :
+
+- `python3 scripts/mutations.py` réintroduit une à une les fautes que les tests gardent, et vérifie que chaque
+  test échoue bien (`--list` pour les voir, `--check` pour savoir si elles s’appliquent encore au code) ;
+- `BASE=<adresse de l’app> node scripts/walk-solo.cjs <dossier>` parcourt une copie par entité sur un écran de
+  téléphone et relève ce qui cloche (Playwright requis).
+
 ## Pistes pour la suite
 
 - **Pièges du coach** : le coach (700 h de jeu) fournira des situations vécues en partie, pour en faire

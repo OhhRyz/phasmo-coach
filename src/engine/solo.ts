@@ -1382,9 +1382,6 @@ export const huntsThatEarly = (label: string, x: Ghost): boolean => {
   return /→/u.test(x.huntSanity.summary) && [...at, ...notBefore, ...said].some((n) => n >= Math.min(...all) && n <= top)
 }
 
-/** Un signe clé qui continue le précédent (« Reprend une vitesse normale… ») : il ne se pose pas seul. */
-const FOLLOWS_ON = /^Reprend(?!\p{L})/u
-
 function signSeeds(x: Ghost, all: Ghost[]): Seed[] {
   if (x.id === MIMIC) return []
   const byId = new Map(all.map((o) => [o.id, o]))
@@ -1425,29 +1422,23 @@ function signSeeds(x: Ghost, all: Ghost[]): Seed[] {
     const mine = hardOf(t)
     return !mine.length || mine.some((k) => valued.has(k))
   }
-  const out: Seed[] = x.keyTells.flatMap((t, k) =>
-    // « Reprend une vitesse normale une fois à moins de 3 m de toi » (le Djinn) : la suite du signe d'avant, qui ne se
-    // comprend pas seule (voir aussi NEEDS_CONTEXT, quiz.ts)
-    FOLLOWS_ON.test(t)
-      ? []
-      : [
-          {
-            id: `q:sign-of:${x.id}:${k}`,
-            type: 'T2' as const,
-            topic: 'behavior' as const,
-            width: 4 as const,
-            late: SPEED_OR_SANITY.test(t) && askedElsewhere(t),
-            // le seul moyen de demander ce fait : il passe avant les autres signes, que des questions rédigées demandent aussi
-            // (le seuil de la Banshee, qui ne se demande pas en nombre, tient dans son signe « … la santé de sa cible »)
-            early: (SPEED_OR_SANITY.test(t) || (TARGET_SANITY.has(x.id) && /santé de sa cible/iu.test(t))) && !askedElsewhere(t),
-            pre: () => askKeys({ who: x.id, text: t, key: true }),
-            // un signe qu'aucune mauvaise réponse ne peut entourer ne se tente pas (les signes chiffrés en m/s du
-            // Deildegast : huit essais perdus chacun par composition)
-            askable: () => signAskable(x, all, t, 'key', true),
-            make: (rng: Rng) => wrap(signOfGhost(x, ctxFor(x, all, rng), undefined, k, true), t, `g:${x.id}:tells`, true),
-          },
-        ],
-  )
+  const out: Seed[] = x.keyTells.map((t, k) => ({
+    id: `q:sign-of:${x.id}:${k}`,
+    type: 'T2' as const,
+    topic: 'behavior' as const,
+    width: 4 as const,
+    late: SPEED_OR_SANITY.test(t) && askedElsewhere(t),
+    // le seul moyen de demander ce fait : il passe avant les autres signes, que des questions rédigées demandent aussi
+    // (le seuil de la Banshee, qui ne se demande pas en nombre, tient dans son signe « … la santé de sa cible »)
+    early: (SPEED_OR_SANITY.test(t) || (TARGET_SANITY.has(x.id) && /santé de sa cible/iu.test(t))) && !askedElsewhere(t),
+    pre: () => askKeys({ who: x.id, text: t, key: true }),
+    // un signe qui ne peut pas se poser ne se tente pas : aucune mauvaise réponse ne peut l'entourer (les signes
+    // chiffrés en m/s du Deildegast : huit essais perdus chacun par composition), ou il ne se comprend pas seul
+    // (« Reprend une vitesse normale une fois à moins de 3 m de toi », le Djinn : la suite du signe d'avant, voir
+    // NEEDS_CONTEXT dans quiz.ts)
+    askable: () => signAskable(x, all, t, 'key', true),
+    make: (rng: Rng) => wrap(signOfGhost(x, ctxFor(x, all, rng), undefined, k, true), t, `g:${x.id}:tells`, true),
+  }))
   // les signes « 0 preuve » rédigés en phrases, face à des phrases d'autres fiches
   const numbers = tellNumbers(x)
   const reverse = new Set(reverseTells(x, all).map((r) => r.k))

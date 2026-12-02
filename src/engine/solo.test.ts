@@ -1868,6 +1868,36 @@ describe('« Me tester sur X » : tout vient de la fiche de X, rien de faux ni d
       }
     }
     measure(`D4. paires ordonnées, questions vues : ${JSON.stringify([...order])}`)
+    // … et le registre des faits l'impose lui-même, sans dépendre des copies tirées : la question qui doit passer la
+    // première DEMANDE une clé que l'autre MONTRE une fois corrigée (voir leaks, solo.ts). Les copies ci-dessus ne
+    // suffisent pas : une paire qui s'y croise rarement laissait passer la faute (relevé le 27 novembre 2026, la scène
+    // du Kormos et « À quelle distance… ? » ne se croisaient plus dans aucune copie du corpus). Les paires du Gallu et
+    // de l'Obambo tiennent à d'autres règles (un signe passe avant les questions qui parlent de son objet ; les valeurs
+    // des mauvaises réponses, voir Built.guards)
+    const BY_KEYS = new Set(['yokai', 'onryo', 'banshee', 'kormos', 'yurei', 'demon', 'revenant', 'hantu', 'aswang'])
+    let checked = 0
+    for (const [id, first, then, why] of NEVER_AFTER) {
+      if (!BY_KEYS.has(id)) continue
+      const x = getGhost(id)!
+      const make = (qid: string) => {
+        for (let r = 0; r < 40; r++) {
+          const q = soloQuestion(x, GHOSTS, qid, createRng(77 + r * 7919))
+          if (q) return q
+        }
+        return null
+      }
+      for (const later of ids(x).filter((s) => first.test(s))) {
+        for (const sooner of ids(x).filter((s) => then.test(s))) {
+          const a = make(later)
+          const b = make(sooner)
+          if (!a || !b) continue
+          const shown = new Set(soloFacts(a, true)!.shows)
+          expect(soloFacts(b, true)!.asks.filter((k) => shown.has(k)), `${id} : ${sooner} doit demander ce que ${later} montre (${why})`).not.toEqual([])
+          checked++
+        }
+      }
+    }
+    expect(checked, 'paires vérifiées par le registre des faits').toBeGreaterThanOrEqual(12)
   })
 
   it('relecture du 25 novembre 2026 : pas de piège sur le Revenant, le vrai seuil de la Banshee, les 2,5 m/s du Djinn, le Deogen qu’on ne sème pas en se cachant', () => {
