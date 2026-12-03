@@ -273,7 +273,7 @@ const COPIES = 30
  *
  * Relevé le 3 décembre 2026, sur ce que le corpus mesure ce jour-là : depuis le 25 novembre, la vitesse et le seuil
  * standards se demandent à chaque copie, et quatre questions rédigées complètent les fiches les plus courtes (voir
- * ADDED_3_DEC). Le Mimic ne descend plus à zéro : deux questions au moins, même dans un « Encore 10 ».
+ * ADDED_DEC). Le Mimic ne descend plus à zéro : deux questions au moins, même dans un « Encore 10 ».
  */
 const SHORT_COPIES: Readonly<Record<string, number>> = {
   spirit: 4,
@@ -316,28 +316,27 @@ const SHORT_COPIES: Readonly<Record<string, number>> = {
  * de cinq questions sur 900 (la veille, sans les quatre questions des fiches courtes : 5,57 et 175 ; le 19 novembre,
  * avant que la vitesse et le seuil standards se demandent à chaque copie : 4,49 et 484).
  */
+// (avec la question du Mimic sur le test d'une autre entité : 5,65 et 142)
 const MEAN_SIZE = 5.5
-const UNDER_FIVE = 165
+const UNDER_FIVE = 150
 /**
- * Les questions rédigées le 3 décembre 2026 pour les fiches les plus courtes, validées par le coach : leur rang sur la
- * fiche, et dans combien des trente copies du corpus elles entrent au moins (ce que le test mesure aujourd'hui, avec
- * une marge). L'os du Goryo n'entre dans sa copie que parce que la table des faits le distingue de ses deux autres
- * faits d'errance (voir FACETS dans solo.ts) : sans cette ligne, zéro copie. Les orbes du Mimic et les 60 s de l'Esprit
- * alternent avec la question qui existait déjà sur le même fait (le corrigé de l'une donne la réponse de l'autre).
+ * Les questions rédigées en décembre 2026 pour les fiches les plus courtes, validées par le coach : leur fiche, leur
+ * rang, dans combien des trente copies du corpus elles entrent au moins (ce que le test mesure aujourd'hui, avec une
+ * marge), et le début de leur énoncé. L'os du Goryo n'entre dans sa copie que parce que la table des faits le
+ * distingue de ses deux autres faits d'errance (voir FACETS dans solo.ts) : sans cette ligne, zéro copie. Les orbes du
+ * Mimic et les 60 s de l'Esprit alternent avec la question qui existait déjà sur le même fait (le corrigé de l'une
+ * donne la réponse de l'autre). « Face à un Mimic, le test d'une autre entité peut-il réussir ? » remplace une
+ * première rédaction que le coach ne comprenait pas ; son corrigé renvoie aux orbes, elle passe donc après les
+ * questions qui les demandent.
  */
-// (mesuré : 15, 12, 24 et 9 copies sur 30 ; une copie sur deux est un « Encore 10 », où une question déjà posée ne revient pas)
-const ADDED_3_DEC: Readonly<Record<string, readonly [rank: number, least: number]>> = {
-  goryo: [5, 12],
-  'the-mimic': [6, 9],
-  'the-twins': [6, 20],
-  spirit: [7, 6],
-}
-const ADDED_3_DEC_ASKS: Readonly<Record<string, RegExp>> = {
-  goryo: /^L[’']os se trouve/u,
-  'the-mimic': /^Aucun orbe/u,
-  'the-twins': /jusqu[’']à quelle distance/u,
-  spirit: /dans quel délai après le second encens/u,
-}
+// (mesuré : 15, 13, 24, 9 et 20 copies sur 30 ; une copie sur deux est un « Encore 10 », où une question déjà posée ne revient pas)
+const ADDED_DEC: readonly (readonly [id: string, rank: number, least: number, asks: RegExp])[] = [
+  ['goryo', 5, 12, /^L[’']os se trouve/u],
+  ['the-mimic', 6, 9, /^Aucun orbe/u],
+  ['the-twins', 6, 20, /jusqu[’']à quelle distance/u],
+  ['spirit', 7, 6, /dans quel délai après le second encens/u],
+  ['the-mimic', 7, 16, /^Face à un Mimic/u],
+]
 /**
  * Les planchers et plafonds des comptages du corpus (ce que le test mesure aujourd'hui, avec une marge) : 7 776
  * paires de questions, 1 481 questions composées à quatre réponses, 40 « Encore 10 » sur 444 qui reprennent plus de
@@ -1091,13 +1090,13 @@ describe('« Me tester sur X » : le verrou de la spécification (30 entités ×
     expect(under, 'copies de moins de cinq questions').toBeLessThanOrEqual(UNDER_FIVE)
   })
 
-  it('g. les questions rédigées pour les fiches courtes (3 décembre 2026) entrent dans les copies de leur fiche', () => {
-    for (const [id, [rank, least]] of Object.entries(ADDED_3_DEC)) {
+  it('g. les questions rédigées pour les fiches courtes (décembre 2026) entrent dans les copies de leur fiche', () => {
+    for (const [id, rank, least, asks] of ADDED_DEC) {
       const x = getGhost(id)!
       const qid = `q:auth:${id}:${rank}`
       const n = of(x).filter((c) => c.qs.some((q) => q.id === qid)).length
       measure(`g. ${qid} : dans ${n} copies sur ${COPIES}`)
-      expect(x.quiz[rank]?.q, qid).toMatch(ADDED_3_DEC_ASKS[id])
+      expect(x.quiz[rank]?.q, qid).toMatch(asks)
       expect(n, `${qid} : dans ${n} copies sur ${COPIES}`).toBeGreaterThanOrEqual(least)
     }
   })

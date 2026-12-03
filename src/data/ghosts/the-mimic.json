@@ -236,6 +236,12 @@
       "choices": ["Non, il peut aussi ne pas en montrer", "Oui, il en montre dans chaque partie", "Non, ses orbes suivent l'entité", "Oui, sauf sur une grande carte"],
       "answer": 1,
       "explain": "Le Mimic montre des orbes dans sa pièce favorite à chaque partie, quelle que soit la difficulté : sans orbes, ce n'est pas lui."
+    },
+    {
+      "q": "Face à un Mimic, le test d'une autre entité peut-il réussir ?",
+      "choices": ["Oui, sauf pendant une chasse", "Non, il ne copie que la vitesse des autres", "Oui, il copie les capacités des autres", "Non, il garde ses propres capacités"],
+      "answer": 2,
+      "explain": "Oui : le Mimic copie le comportement et les capacités de l'entité qu'il imite, donc le test de cette entité peut réussir avec lui. Avant de conclure, cherche les orbes : sans orbes dans la pièce favorite, ce n'est pas un Mimic."
     }
   ],
   "changes": [
