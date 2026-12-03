@@ -230,6 +230,12 @@
       ],
       "answer": 1,
       "explain": "L'idée d'orbes qui suivent l'entité est une rumeur : ils restent dans la pièce favorite, sans différence visuelle, et apparaissent dans toutes les difficultés."
+    },
+    {
+      "q": "Aucun orbe dans la pièce favorite de l'entité. Peux-tu écarter le Mimic ?",
+      "choices": ["Non, il peut aussi ne pas en montrer", "Oui, il en montre dans chaque partie", "Non, ses orbes suivent l'entité", "Oui, sauf sur une grande carte"],
+      "answer": 1,
+      "explain": "Le Mimic montre des orbes dans sa pièce favorite à chaque partie, quelle que soit la difficulté : sans orbes, ce n'est pas lui."
     }
   ],
   "changes": [

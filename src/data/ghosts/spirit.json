@@ -227,6 +227,12 @@
       ],
       "answer": 2,
       "explain": "Le Spectre ne touche jamais au sel : du sel piétiné l'élimine. L'Esprit, le Poltergeist et l'Obake marchent dans le sel comme les autres entités : ils restent possibles."
+    },
+    {
+      "q": "Test du double encensement : pour confirmer l'Esprit, dans quel délai après le second encens la chasse doit-elle arriver ?",
+      "choices": ["Dans les 30 s", "Dans les 100 s", "Dans les 60 s", "Dans les 120 s"],
+      "answer": 2,
+      "explain": "Après le second encens, une entité standard ne peut pas rechasser avant 90 s, et un Démon, le plus rapide, avant 60 s. Une chasse dans les 60 s qui suivent désigne donc l'Esprit."
     }
   ],
   "changes": [

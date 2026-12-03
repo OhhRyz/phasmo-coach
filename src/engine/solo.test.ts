@@ -270,50 +270,74 @@ const COPIES = 30
  * et une copie ne reprend jamais plus d'une moitié de questions déjà posées (la page, elle, ne passe pas encore les
  * questions déjà vues : elle n'y arrive pas). À vider à mesure que des questions rédigées complètent ces fiches : une
  * entité retirée de la liste doit atteindre dix à chaque copie, et le test le vérifie.
+ *
+ * Relevé le 3 décembre 2026, sur ce que le corpus mesure ce jour-là : depuis le 25 novembre, la vitesse et le seuil
+ * standards se demandent à chaque copie, et quatre questions rédigées complètent les fiches les plus courtes (voir
+ * ADDED_3_DEC). Le Mimic ne descend plus à zéro : deux questions au moins, même dans un « Encore 10 ».
  */
 const SHORT_COPIES: Readonly<Record<string, number>> = {
-  spirit: 3,
-  wraith: 4,
-  phantom: 3,
+  spirit: 4,
+  wraith: 5,
+  phantom: 5,
   poltergeist: 2,
-  banshee: 3,
-  jinn: 3,
+  banshee: 4,
+  jinn: 4,
   mare: 4,
-  revenant: 2,
-  shade: 4,
-  demon: 4,
-  yurei: 4,
-  oni: 3,
-  yokai: 3,
-  hantu: 3,
-  goryo: 2,
-  myling: 3,
+  revenant: 4,
+  shade: 5,
+  demon: 5,
+  yurei: 5,
+  oni: 5,
+  yokai: 4,
+  hantu: 4,
+  goryo: 4,
+  myling: 5,
   onryo: 5,
-  'the-twins': 3,
-  raiju: 4,
-  obake: 2,
-  'the-mimic': 0,
-  moroi: 3,
-  deogen: 2,
-  thaye: 4,
-  gallu: 5,
-  obambo: 4,
-  dayan: 4,
-  aswang: 3,
-  kormos: 5,
-  // (2 depuis le 25 novembre 2026 au soir : ses signes de vitesse ne se composent plus en « lequel de ces signes… ? »,
-  // toute vitesse d'un autre signe étant un palier du Deildegast, voir inSpeedRange dans quiz.ts ; ses premières
-  // copies gardent quatre questions au moins, c'est un « Encore 10 » qui descend à deux)
-  deildegast: 2,
+  'the-twins': 5,
+  raiju: 5,
+  obake: 4,
+  'the-mimic': 2,
+  moroi: 5,
+  deogen: 4,
+  thaye: 5,
+  gallu: 6,
+  obambo: 5,
+  dayan: 6,
+  aswang: 4,
+  kormos: 6,
+  // (ses signes de vitesse ne se composent plus en « lequel de ces signes… ? » depuis le 25 novembre 2026, toute
+  // vitesse d'un autre signe étant un palier du Deildegast, voir inSpeedRange dans quiz.ts)
+  deildegast: 4,
 }
 
 /**
- * La longueur des copies du corpus (une copie sur deux y est un « Encore 10 », plus court). Des planchers, à relever
- * quand les fiches s'étoffent : mesuré le 19 novembre 2026, 4,49 questions par copie et 484 copies de moins de cinq
- * questions sur 900 (les premières copies seules, sans « Encore 10 » : 4,8 en moyenne) ; la veille, 6,40 et 86.
+ * La longueur des copies du corpus (une copie sur deux y est un « Encore 10 », plus court). Un plancher et un plafond,
+ * à resserrer quand les fiches s'étoffent : mesuré le 3 décembre 2026, 5,64 questions par copie et 157 copies de moins
+ * de cinq questions sur 900 (la veille, sans les quatre questions des fiches courtes : 5,57 et 175 ; le 19 novembre,
+ * avant que la vitesse et le seuil standards se demandent à chaque copie : 4,49 et 484).
  */
-const MEAN_SIZE = 4.3
-const UNDER_FIVE = 520
+const MEAN_SIZE = 5.5
+const UNDER_FIVE = 165
+/**
+ * Les questions rédigées le 3 décembre 2026 pour les fiches les plus courtes, validées par le coach : leur rang sur la
+ * fiche, et dans combien des trente copies du corpus elles entrent au moins (ce que le test mesure aujourd'hui, avec
+ * une marge). L'os du Goryo n'entre dans sa copie que parce que la table des faits le distingue de ses deux autres
+ * faits d'errance (voir FACETS dans solo.ts) : sans cette ligne, zéro copie. Les orbes du Mimic et les 60 s de l'Esprit
+ * alternent avec la question qui existait déjà sur le même fait (le corrigé de l'une donne la réponse de l'autre).
+ */
+// (mesuré : 15, 12, 24 et 9 copies sur 30 ; une copie sur deux est un « Encore 10 », où une question déjà posée ne revient pas)
+const ADDED_3_DEC: Readonly<Record<string, readonly [rank: number, least: number]>> = {
+  goryo: [5, 12],
+  'the-mimic': [6, 9],
+  'the-twins': [6, 20],
+  spirit: [7, 6],
+}
+const ADDED_3_DEC_ASKS: Readonly<Record<string, RegExp>> = {
+  goryo: /^L[’']os se trouve/u,
+  'the-mimic': /^Aucun orbe/u,
+  'the-twins': /jusqu[’']à quelle distance/u,
+  spirit: /dans quel délai après le second encens/u,
+}
 /**
  * Les planchers et plafonds des comptages du corpus (ce que le test mesure aujourd'hui, avec une marge) : 7 776
  * paires de questions, 1 481 questions composées à quatre réponses, 40 « Encore 10 » sur 444 qui reprennent plus de
@@ -1065,6 +1089,17 @@ describe('« Me tester sur X » : le verrou de la spécification (30 entités ×
     // la longueur des copies, pour qu'elle ne fonde pas sans qu'on le voie (voir MEAN_SIZE et UNDER_FIVE)
     expect(all.length / corpus.length, 'taille moyenne des copies').toBeGreaterThanOrEqual(MEAN_SIZE)
     expect(under, 'copies de moins de cinq questions').toBeLessThanOrEqual(UNDER_FIVE)
+  })
+
+  it('g. les questions rédigées pour les fiches courtes (3 décembre 2026) entrent dans les copies de leur fiche', () => {
+    for (const [id, [rank, least]] of Object.entries(ADDED_3_DEC)) {
+      const x = getGhost(id)!
+      const qid = `q:auth:${id}:${rank}`
+      const n = of(x).filter((c) => c.qs.some((q) => q.id === qid)).length
+      measure(`g. ${qid} : dans ${n} copies sur ${COPIES}`)
+      expect(x.quiz[rank]?.q, qid).toMatch(ADDED_3_DEC_ASKS[id])
+      expect(n, `${qid} : dans ${n} copies sur ${COPIES}`).toBeGreaterThanOrEqual(least)
+    }
   })
 
   /* ---------- h. la vérité ---------- */

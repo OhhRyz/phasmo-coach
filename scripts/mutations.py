@@ -100,6 +100,11 @@ MUTATIONS = {
         'une ligne de fiche que la table des faits',
         [('solo', r"['fixe', /fix[eé]|(?:plus|pas) d[’']accélération|", r"['fixe', /fix[eé]|plus d[’']accélération|")],
     ),
+    'd_goryo_os': (
+        'la table des faits ne distingue plus l’os du Goryo de ses deux autres faits d’errance : sa question ne rentre plus dans aucune copie',
+        'les questions rédigées pour les fiches courtes|une ligne de fiche que la table des faits',
+        [('solo', "      ['os', /(?<!\\p{L})os(?!\\p{L})/iu],\n", '')],
+    ),
     # ---------- les autres garde-fous du mode strict (quiz.ts) ----------
     'n_range': (
         'une vitesse qui change en continu (le Deogen, « 3,0 m/s loin → 0,4 m/s près ») compte pour une plage',

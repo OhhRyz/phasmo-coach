@@ -397,6 +397,8 @@ const FACETS: Readonly<Record<string, Readonly<Record<string, Facets>>>> = {
     errance: [
       ['pièce favorite fixe', /chang|toujours la même|jamais déplacée/iu],
       ['s’éloigne peu', /éloigne|rarement|longue errance|reste plus souvent|abords/iu],
+      // l'idée reçue : l'os dans sa pièce favorite ne le désigne pas (un pur hasard)
+      ['os', /(?<!\p{L})os(?!\p{L})/iu],
     ],
   },
   myling: {
