@@ -213,6 +213,10 @@ interface Built {
   guards?: ReadonlySet<string>
   /** les phrases qu'elle montre une fois corrigée, celles qu'elle demande comprises */
   told: Said[]
+  /** sa bonne réponse telle qu'on la relirait, sans son « Oui, » ni son « Faux, » ; null si elle est trop courte pour se reconnaître (voir reread dans buildSoloQuiz) */
+  core?: string | null
+  /** tout ce qu'elle donne à lire une fois corrigée (énoncé, citation, réponses, corrigé), tel qu'on le relirait */
+  page?: string
 }
 
 /** Une phrase dite d'une entité, réduite à ses mots porteurs ; `worth` : ce que la question en demande, ou en montre (preuve, indice). */
@@ -223,6 +227,11 @@ interface Said {
   /** elle demande ce que vaut le fait, pas à qui il est (voir Stmt.aspect) */
   worthOnly?: boolean
 }
+
+/** « Oui, », « Faux, » : le verdict qui ouvre une réponse ne dit pas le fait (voir reread dans buildSoloQuiz). */
+const VERDICT_LEAD = /^(?:oui|non|vrai|faux)(?!\p{L})\s*/u
+/** Au moins autant de mots de trois lettres pour qu'une réponse se reconnaisse, relue mot pour mot (voir reread). */
+const REREAD_WORDS = 3
 
 /** Une question possible sur X : son identifiant, stable, et de quoi la composer pour un tirage. */
 interface Seed {
@@ -536,6 +545,24 @@ const FACETS: Readonly<Record<string, Readonly<Record<string, Facets>>>> = {
       ['activité', /(?<!\p{L})acti(?:fs?|ves?|vité)(?!\p{L})|interactions?|multipli|(?<!\p{L})parl\p{L}*\s+(?:dans|près)/iu],
     ],
   },
+  // les deux interactions des Jumeaux (voir OWN_OBJECTS) : trois faits de leur fiche. Une scène qui dit une distance
+  // (« … une porte bouge dans la pièce voisine, à six ou sept mètres de là ») écartait « Environ 2 m » et « Environ 4 m »
+  // de « jusqu'à quelle distance les Jumeaux peuvent-ils interagir ? » (11 copies sur 300, relecture du 3 décembre
+  // 2026) ; le signe « Deux interactions quasi simultanées, dont une loin de l'entité », lui, ne dit aucune distance
+  'the-twins': {
+    double: [
+      // deux interactions presque au même instant ; une seule entité, deux portées
+      ['simultané', /simultané|en même temps|au même instant|à la même seconde|(?:2|deux) (?:interactions|portées)/iu],
+      // jusqu'où porte la seconde : une distance chiffrée (« environ 8,48 m », « à six ou sept mètres de là ») ou demandée
+      // (« jusqu'à quelle distance… ? »). La scène « à six ou sept mètres » ne passe donc plus avant la question de portée
+      // (« Environ 2 m | 4,2 m | 8,5 m | 17 m » : elle en écartait deux), relecture du 3 décembre 2026
+      ['distance', /\d\s?m(?!\p{L})|(?<!\p{L})(?:deux|trois|quatre|cinq|six|sept|huit|neuf|dix|douze|quinze|vingt) (?:ou \p{L}+ )?mètres?(?!\p{L})|distance/iu],
+      // l'une des deux a lieu loin de l'entité, sans dire à quelle distance (« à plusieurs mètres de là » ne chiffre rien)
+      ['loin', /(?<!\p{L})loin(?!\p{L})|plusieurs mètres|portée étendue|grande portée|pièces? voisines?|autre pièce/iu],
+      // ce que la double interaction dessine sur le tableau d'activité, et ce que ce dessin prouve
+      ['courbe', /twinteraction|tableau d[’']activité/iu],
+    ],
+  },
   // les déplacements des joueurs (voir OWN_OBJECTS) : deux faits de la fiche du Kormos
   kormos: {
     deplacements: [
@@ -603,9 +630,13 @@ const ACTIVE = /(?<!\p{L})acti(?:fs?|ves?|vité)(?!\p{L})/iu
 const EMF_2 = /EMF\s*2(?!\d)|niveau 2(?!\d)/iu
 const OWN_OBJECTS: Readonly<Record<string, readonly (readonly [string, RegExp])[]>> = {
   kormos: [
-    ['immobile', /immobil|(?<!\p{L})figé|sans bouger/iu],
-    // presque aveugle : « Ne te voit que si tu bouges à moins de 5 m de lui », « quand le Kormos peut-il te voir ? »
-    ['vue', /(?<!\p{L})(?:voi[rt]|vois|aveugle)(?!\p{L})|ligne de vue/iu],
+    // presque aveugle : « Ne te voit que si tu bouges à moins de 5 m de lui », « quand le Kormos peut-il te voir ? ». Et
+    // le même fait vu du joueur : « Même en pleine vue, il ne te détecte pas si tu restes immobile », « tu restes figé…
+    // l'entité passe tout près de toi sans réagir », « Tu t'immobilises en silence ». Jusqu'au 7 décembre 2026, deux
+    // objets (« immobile », « vue ») : la copie posait le signe du joueur immobile, puis demandait « quand peut-il te
+    // voir ? Quand tu bouges tout près de lui », que le signe venait de souffler (89 copies sur 300, relecture du
+    // 3 décembre) ; et deux signes de la même copie disaient le fait dans les deux sens (63 sur 300)
+    ['vue', /immobil|(?<!\p{L})figé|sans bouger|(?<!\p{L})(?:voi[rt]|vois|aveugle)(?!\p{L})|(?:ligne|pleine) de vue|en pleine vue/iu],
     // ce qu'il détecte de loin : « Détecte tes déplacements : 10 m accroupi… », « un coéquipier… sprinte à une vingtaine de mètres »
     ['deplacements', /déplacements?|sprint|accroupi|en marchant|pour marcher/iu],
   ],
@@ -621,7 +652,10 @@ const OWN_OBJECTS: Readonly<Record<string, readonly (readonly [string, RegExp])[
   aswang: [['cachette', /période de grâce/iu]],
   oni: [['activite', ACTIVE]],
   thaye: [['activite', new RegExp(`${ACTIVE.source}|interagit de moins|plus calme`, 'iu')]],
-  'the-twins': [['double', /interactions?|simultané|en même temps|au même instant|à la même seconde|deux portées/iu]],
+  // (« jusqu'à quelle distance les Jumeaux peuvent-ils interagir ? » parle du même objet : la scène « … une porte bouge dans
+  // la pièce voisine, à six ou sept mètres de là » passait avant elle et écartait « Environ 2 m » et « Environ 4 m »,
+  // 11 copies sur 300, relecture du 3 décembre 2026)
+  'the-twins': [['double', /interactions?|interag|simultané|en même temps|au même instant|à la même seconde|deux portées|à plusieurs mètres/iu]],
   yokai: [['voix', /(?<!\p{L})parl\p{L}*|(?<!\p{L})voix(?!\p{L})|se tait/iu]],
   onryo: [['flamme', /compteur|(?<!\p{L})capacité/iu]],
 }
@@ -639,6 +673,16 @@ const SPELLED: readonly (readonly [RegExp, number])[] = [
   [/(?<!\p{L})deux minutes(?!\p{L})/iu, 120],
   [/(?<!\p{L})trois minutes(?!\p{L})/iu, 180],
 ]
+
+/**
+ * La santé mentale que les scènes des fiches comptent en points : « ta santé mentale chute d'environ 15 points » (une
+ * observation du Yurei) dit la valeur que sa fiche écrit « 15 % » (« fait perdre 15 % de santé mentale aux joueurs
+ * proches », son signe, sa question rédigée). Lue telle quelle, la scène ne disait rien à la copie, qui la posait puis
+ * demandait la valeur (7 copies du Yurei sur 300, relecture du 3 décembre 2026 ; de même « 25 points » pour le Djinn,
+ * « 15 points » pour la Banshee, « 20 points » pour l'Oni). « Au lieu des 10 habituels » reste la valeur de toutes les
+ * entités : elle ne se lit pas comme celle de X.
+ */
+const POINTS = /(?<![\d,])(\d+)\s+points?(?!\p{L})/giu
 
 /** Les clés déjà calculées : les mêmes phrases des fiches reviennent d'une question à l'autre, d'une copie à l'autre. */
 const keyCache = new Map<string, string[]>()
@@ -708,6 +752,8 @@ function computeKeys(who: string, text: string): string[] {
   // une durée écrite en lettres (« pendant une minute et demie », « environ une minute après… ») se lit en secondes,
   // comme la valeur qu'une autre question demande (« Combien de temps… ? 90 s »)
   for (const [re, seconds] of SPELLED) if (re.test(text)) keys.add(`${who}|${seconds} s`)
+  // des points de santé mentale (« perd d'un coup environ 15 points ») se lisent en pourcentage, comme la valeur demandée
+  for (const m of text.matchAll(POINTS)) keys.add(`${who}|${m[1]} %`)
   refined(who, text, keys)
   if (OWN_ROOM.test(text)) keys.add(`${who}|~errance`)
   // une allure dite sans nombre (« des pas extrêmement lents tant que l'entité n'a repéré personne ») parle de la vitesse
@@ -1715,9 +1761,16 @@ function observationSeeds(x: Ghost, all: Ghost[]): Seed[] {
     if (!sure && reservedToX(x, all, o.text)) continue
     const id = `q:constat:${x.id}:${x.id}:O${o.i}`
     const why = o.why ? ` ${o.why}` : ''
+    // Le corrigé d'un indice ne dit plus « À lui seul, il n'écarte pas les autres entités » : c'était faux d'un indice qui
+    // en écarte (« sa vitesse n'augmente plus… », sur la fiche du Revenant, écarte toutes celles qui accélèrent en ligne
+    // de vue) et étrange d'un indice que X est seul à donner (le joueur immobile du Kormos). Et un comportement que
+    // presque toutes les entités ont (« Ton tas de sel a été perturbé », sur la fiche de l'Esprit) n'est pas « un indice
+    // de l'Esprit » : la fiche dit alors ce qu'il écarte (`why`), et le corrigé s'en tient là (relecture du 3 décembre 2026)
     const explain = sure
       ? `Oui, ça suffit${NNBSP}: sur la fiche ${de(x.name)}, cette observation est décisive.${why}`
-      : `Non${NNBSP}: c’est un ${o.strength === 'strong' ? 'indice fort' : 'simple indice'} ${de(x.name)}, pas une confirmation. À lui seul, il n’écarte pas les autres entités.${why}`
+      : o.why
+        ? `Non, ça ne suffit pas.${why}`
+        : `Non${NNBSP}: c’est un ${o.strength === 'strong' ? 'indice fort' : 'simple indice'} ${de(x.name)}, pas une confirmation.`
     const asked: Stmt = { who: x.id, text: o.text, item: `${x.id}#O${o.i}`, aspect: sure ? 'proof' : 'hint' }
     out.push({
       id,
@@ -2288,10 +2341,32 @@ function compose(opts: SoloOptions, count: number, draw: Draw, rng: Rng): Built[
     (b.q.choices.some((c) => !b.q.correct.includes(c.id) && signs.owners.has(c.id)) || objectsOf(b).some((o) => signs.objects.has(o)) || signs.openings.has(openingOf(b)))
   /** Les clés qui comptent au palier en cours : les valeurs et les phrases toujours ; l'objet en bloc, ou fait par fait (voir LADDER). */
   const counts = (k: string, fine = LADDER[level].fine) => (fine ? !isSoft(k) : !isFine(k))
+  /**
+   * La bonne réponse de `a` se relit-elle mot pour mot dans ce que `b` donne à lire, corrigé compris ? « Comment le
+   * Spectre réagit-il au sel ? » a pour corrigé « … Il ne l'évite pas : il se déplace comme les autres entités et passe
+   * dessus sans le toucher » ; puis « Vrai ou faux : le Spectre traverse les murs pendant les chasses » a pour bonne
+   * réponse « Faux, il se déplace comme les autres entités ». Ni valeur ni objet commun, et trop peu de mots communs
+   * pour sameSaid (le corrigé parle du sel) : la réponse se reconnaissait pourtant à l'œil (3 copies du Spectre sur
+   * 300, relecture du 3 décembre 2026). Trois mots de trois lettres au moins : « Oui, ce test suffit », « 50 % »,
+   * « Non, ce n'est qu'un indice » ne se reconnaissent pas à eux seuls, et les valeurs ont leurs propres clés.
+   */
+  const coreOf = (b: Built): string | null => {
+    if (b.core === undefined) {
+      const core = plainText(rightOf(b), all).replace(VERDICT_LEAD, '')
+      b.core = (core.match(/\p{L}{3,}/gu) ?? []).length >= REREAD_WORDS ? ` ${core} ` : null
+    }
+    return b.core
+  }
+  const pageOf = (b: Built): string => (b.page ??= ` ${plainText([b.q.prompt, b.q.quote ?? '', ...b.q.choices.map((c) => c.label), b.q.explain].join(' \n '), all)} `)
+  const reread = (a: Built, b: Built): boolean => {
+    const core = coreOf(a)
+    return !!core && pageOf(b).includes(core)
+  }
   /** `a` demande-t-elle ce que `b` montre une fois corrigée ? */
   const leaks = (a: Built, b: Built, fine = LADDER[level].fine): boolean => {
     for (const k of a.asks) if (counts(k, fine) && b.shows.has(k)) return true
     if (a.guards) for (const k of a.guards) if (b.shows.has(k)) return true
+    if (reread(a, b)) return true
     // la même phrase dite autrement, à tous les paliers : à qui est le fait, dès que `b` le dit ; ce qu'il vaut, si `b` le dit
     for (const s of a.said) for (const t of b.told) if (sameSaid(s, t) && (!s.worthOnly || s.worth.some((w) => t.worth.includes(w)))) return true
     if (a.range) {

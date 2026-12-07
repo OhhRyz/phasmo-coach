@@ -3,10 +3,10 @@ import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { buildSoloQuiz, huntsThatEarly, soloFacets, soloFacetsOf, soloFacts, soloHuntLevels, soloQuestion, soloSupply, soloType, soloWorthPlan, SOLO_ANSWERS, SOLO_COUNT, type SoloType } from './solo'
 import { GHOSTS, MECHANICS, getGhost } from '../data'
 import type { Ghost } from '../data/types'
-import { evidenceIn, isEvidenceList, mentionsEvidence, MIMIC, namesGhost, needsEvidence, tellNumbers, thresholds, withoutEvidenceAsides } from './cards'
+import { evidenceIn, isEvidenceList, mentionsEvidence, MIMIC, namesGhost, needsEvidence, speedValues, tellNumbers, thresholds, withoutEvidenceAsides } from './cards'
 import { sanityFamily, speedFamily } from './families'
 import { redactGhostName } from './format'
-import { asksOf, buildQuiz, DEFAULT_TOPICS, factKeys, HALF_TRUE_OF_MANY, hints, homogeneous, inSpeedRange, measuresOf, nearSpeed, oddOneOut, QUIZ_TOPICS, sameLineOfSight, sameTurn, sharesMeasure, signAskable, signOfGhost, signVersions, strayCheck, TRUE_OF_ALL, type Choice, type Ctx, type Question, type QuizTopic } from './quiz'
+import { asksOf, buildQuiz, DEFAULT_TOPICS, factKeys, HALF_TRUE_OF_MANY, hints, homogeneous, inSpeedRange, measuresOf, nearSpeed, neverWrong, oddOneOut, QUIZ_TOPICS, sameLineOfSight, sameTurn, sharesMeasure, signAskable, signOfGhost, signVersions, strayCheck, TRUE_OF_ALL, type Choice, type Ctx, type Question, type QuizTopic } from './quiz'
 import { createRng, type Rng } from './random'
 
 /**
@@ -1141,6 +1141,7 @@ describe('« Me tester sur X » : le verrou de la spécification (30 entités ×
 
   it('h. « ça suffit », « ce n’est qu’un indice » : seulement ce que la fiche prouve', () => {
     const seenAnswers = { 'T8 yes': 0, 'T8 no': 0, 'T3b yes': 0, 'T3b no': 0 }
+    let seenWhy = 0
     const plain = (t: string) => t.replace(/[\u00a0\u202f]/gu, ' ')
     for (const v of all) {
       const p = v.q.id.split(':')
@@ -1156,12 +1157,18 @@ describe('« Me tester sur X » : le verrou de la spécification (30 entités ×
         expect(within(quote, o.text), `${v.q.id} : « ${quote} »`).toBeGreaterThanOrEqual(0.8)
         expect(answer, `${v.q.id} : observation ${o.strength}`).toBe(o.strength === 'definitive' ? SOLO_ANSWERS.enough.yes : SOLO_ANSWERS.enough.no)
         expect(plain(v.q.prompt), v.q.id).toMatch(/^Tu observes ceci\. Est-ce que ça suffit pour confirmer (?:le |la |l’|les )\S.* \?$/u)
-        // le corrigé dit ce que la fiche en dit : décisive, indice fort, simple indice
-        // (et pourquoi un indice ne suffit pas : « Non : c'est un simple indice du Djinn, pas une confirmation. À lui seul,
-        // il n'écarte pas les autres entités. » ; le corrigé d'avant, « sur la fiche du Djinn, c'est un simple indice », ne
-        // disait pas ce qui manquait)
+        // le corrigé dit ce que la fiche en dit : décisive, indice fort, simple indice (« Non : c'est un simple indice du
+        // Djinn, pas une confirmation. »). Jusqu'au 7 décembre 2026, il ajoutait « À lui seul, il n'écarte pas les autres
+        // entités. » : faux d'un indice qui en écarte (« sa vitesse n'augmente plus… », le Revenant), et « un simple indice
+        // de l'Esprit » se lisait sous « Ton tas de sel a été perturbé », que presque toutes les entités donnent. Quand
+        // la fiche dit ce que l'indice écarte (why), c'est tout le corrigé : « Non, ça ne suffit pas. Presque toutes les
+        // entités marchent dans le sel : cela écarte le Spectre, sans désigner l'Esprit. »
         if (o.strength === 'definitive') expect(plain(v.q.explain), v.q.id).toContain('cette observation est décisive')
-        else expect(plain(v.q.explain), v.q.id).toMatch(new RegExp(`^Non : c’est un ${o.strength === 'strong' ? 'indice fort' : 'simple indice'} (?:du |de la |de l’|des )\\S.*, pas une confirmation\\. À lui seul, il n’écarte pas les autres entités\\.`, 'u'))
+        else if (o.why) {
+          seenWhy++
+          expect(plain(v.q.explain), v.q.id).toBe(plain(`Non, ça ne suffit pas. ${o.why}`).replace(/'/gu, '’'))
+        } else expect(plain(v.q.explain), v.q.id).toMatch(new RegExp(`^Non : c’est un ${o.strength === 'strong' ? 'indice fort' : 'simple indice'} (?:du |de la |de l’|des )\\S[^.]*, pas une confirmation\\.$`, 'u'))
+        expect(plain(v.q.explain), v.q.id).not.toMatch(/n’écarte pas les autres entités/u)
         // la citation ne nomme personne, et ne dit pas elle-même ce qu'elle vaut
         expect(GHOSTS.some((g) => namesGhost(quote, g)), `${v.q.id} : « ${quote} »`).toBe(false)
       }
@@ -1181,6 +1188,8 @@ describe('« Me tester sur X » : le verrou de la spécification (30 entités ×
     }
     // chaque branche a servi
     for (const [k, n] of Object.entries(seenAnswers)) expect(n, k).toBeGreaterThan(0)
+    // et le corrigé d'un indice que la fiche explique (les trois de l'Esprit) a servi
+    expect(seenWhy, 'corrigés « Non, ça ne suffit pas. … »').toBeGreaterThan(0)
   })
 
   it('h. le Mimic : ses tests, ses observations, ses questions rédigées ; et il n’est jamais cité ailleurs', () => {
@@ -2485,6 +2494,205 @@ describe('« Me tester sur X » : tout vient de la fiche de X, rien de faux ni d
     // le corrigé d'une question rédigée ne parle pas des preuves ; sauf celui du Mimic, sur ses orbes à 0 preuve
     for (const d of byType('auth')) if (d.x.id !== MIMIC) expect(mentionsEvidence(d.q.explain), `${d.q.id} : ${d.q.explain}`).toBe(false)
   })
+
+  /* ---------- la relecture indépendante du 3 décembre 2026 (rendue les 3, 4 et 7 décembre) : un test par défaut ---------- */
+
+  /** Une question de la réserve de x, composée (null si elle ne se compose à aucun de quarante tirages). */
+  const composed = (x: Ghost, qid: string): Question | null => {
+    for (let r = 0; r < 40; r++) {
+      const q = soloQuestion(x, GHOSTS, qid, createRng(77 + r * 7919))
+      if (q) return q
+    }
+    return null
+  }
+  const listed = (qs: Question[]) => qs.map((q) => q.id).join(' ')
+
+  it('relecture du 3 décembre 2026 : le Kormos, « immobile, il ne te voit pas » et « il ne te voit que si tu bouges » sont un seul fait, demandé une fois', () => {
+    const kormos = getGhost('kormos')!
+    // le fait, dit du côté du joueur (les signes K0 et T2, « Que fais-tu ? Tu t'immobilises en silence… ») ou du côté de
+    // l'entité (le signe K2, « quand le Kormos peut-il te voir ? Quand tu bouges tout près de lui ») : 89 copies sur 300
+    // posaient le signe du joueur immobile, puis demandaient quand le Kormos te voit ; 63 posaient les deux signes
+    const SAME = ['q:sign-of:kormos:0', 'q:sign-of:kormos:2', 'q:sign-of:kormos:t2', 'q:auth:kormos:0', 'q:auth:kormos:3']
+    for (const qid of SAME) expect(ids(kormos), qid).toContain(qid)
+    // le registre : toutes demandent le même objet (« vue », voir OWN_OBJECTS dans solo.ts) ; deux questions qui demandent
+    // le même objet ne vont jamais ensemble
+    for (const qid of SAME) {
+      const q = composed(kormos, qid)
+      expect(q, qid).not.toBeNull()
+      const asks = soloFacts(q!, true)!.asks
+      expect(asks.some((k) => k.startsWith('kormos|~vue/')), `${qid} : ${asks.join(' ')}`).toBe(true)
+    }
+    // les copies : une seule de ces questions, au plus
+    let seen = 0
+    for (const qs of [...copiesOf.get('kormos')!, ...extraCopies(kormos, 240)]) {
+      const same = qs.filter((q) => SAME.includes(q.id))
+      if (same.length) seen++
+      expect(same.length, listed(same)).toBeLessThanOrEqual(1)
+    }
+    expect(seen).toBeGreaterThan(200)
+  }, 120_000)
+
+  it('relecture du 3 décembre 2026 : « environ 15 points » de santé mentale se lit « 15 % », la scène ne passe pas avant la question du chiffre', () => {
+    // « … au même instant, ta santé mentale chute d'environ 15 points. » (une scène du Yurei), puis « De combien le pouvoir
+    // du Yurei fait-il chuter la santé mentale des joueurs proches ? 10 % | 15 % | 20 % | 25 % » : 7 copies sur 300
+    const scenes: string[] = []
+    for (const x of GHOSTS) {
+      for (const [i, o] of x.observations.entries()) {
+        const points = /(\d+) points?(?!\p{L})/u.exec(o.text)
+        const qid = `q:constat:${x.id}:${x.id}:O${i}`
+        if (!points || !ids(x).includes(qid)) continue
+        const q = composed(x, qid)
+        if (!q) continue
+        scenes.push(qid)
+        expect(soloFacts(q, true)!.shows, `${qid} : « ${o.text} »`).toContain(`${x.id}|${points[1]} %`)
+      }
+    }
+    expect(scenes).toEqual(expect.arrayContaining(['q:constat:yurei:yurei:O2', 'q:constat:yurei:yurei:O3']))
+    expect(scenes.length).toBeGreaterThanOrEqual(3)
+    const yurei = getGhost('yurei')!
+    expect(soloFacts(composed(yurei, 'q:auth:yurei:1')!, true)!.asks).toContain('yurei|15 %')
+    let scene = 0
+    let value = 0
+    for (const qs of [...copiesOf.get('yurei')!, ...extraCopies(yurei, 240)]) {
+      const a = qs.findIndex((q) => /^q:constat:yurei:yurei:O[23]$/u.test(q.id))
+      const b = qs.findIndex((q) => q.id === 'q:auth:yurei:1')
+      if (a >= 0) scene++
+      if (b >= 0) value++
+      if (a >= 0 && b >= 0) expect(a, listed(qs)).toBeGreaterThan(b)
+    }
+    // l'une et l'autre se posent encore
+    expect(scene).toBeGreaterThan(20)
+    expect(value).toBeGreaterThan(20)
+  }, 120_000)
+
+  it('relecture du 3 décembre 2026 : une bonne réponse ne se relit pas mot pour mot dans une question placée avant elle', () => {
+    // Le corrigé de « Comment le Spectre réagit-il au sel ? » dit « … il se déplace comme les autres entités et passe dessus
+    // sans le toucher » ; « Vrai ou faux : le Spectre traverse les murs pendant les chasses » avait ensuite pour bonne
+    // réponse « Faux, il se déplace comme les autres entités » (3 copies sur 300). Lu ici sans le registre du moteur : le
+    // texte en minuscules, sans ponctuation, sans le verdict qui ouvre la réponse ; trois mots de trois lettres au moins
+    const flat = (t: string) => t.toLocaleLowerCase('fr').replace(/[^\p{L}\d]+/gu, ' ').trim()
+    const core = (label: string) => flat(label).replace(/^(?:oui|non|vrai|faux)(?!\p{L})\s*/u, '')
+    const page = (q: Question) => ` ${flat([q.prompt, q.quote ?? '', ...q.choices.map((c) => c.label), q.explain].join(' · '))} `
+    const reread = (qs: Question[]): string[] => {
+      const found: string[] = []
+      for (const [j, b] of qs.entries()) {
+        for (const c of b.choices.filter((x) => b.correct.includes(x.id))) {
+          const words = core(c.label)
+          if ((words.match(/\p{L}{3,}/gu) ?? []).length < 3) continue
+          for (const a of qs.slice(0, j)) if (page(a).includes(` ${words} `)) found.push(`${a.id} puis ${b.id} : « ${c.label} »`)
+        }
+      }
+      return found
+    }
+    // la lecture voit bien la faute : les deux questions du Spectre, dans l'ordre fautif
+    const wraith = getGhost('wraith')!
+    const [salt, walls] = [composed(wraith, 'q:auth:wraith:0')!, composed(wraith, 'q:auth:wraith:4')!]
+    expect(reread([salt, walls])).toHaveLength(1)
+    expect(reread([walls, salt])).toEqual([])
+    // les copies du Spectre où les deux se croisent (trois d'entre elles les posaient dans l'ordre fautif : 1029, 1070, 1159)
+    let crossed = 0
+    for (let seed = 1000; seed < 1300; seed++) {
+      const qs = buildSoloQuiz({ ghost: wraith, allGhosts: GHOSTS, rng: createRng(seed) })
+      const [a, b] = [qs.findIndex((q) => q.id === 'q:auth:wraith:0'), qs.findIndex((q) => q.id === 'q:auth:wraith:4')]
+      if (a < 0 || b < 0) continue
+      crossed++
+      expect(b, `graine ${seed} : ${listed(qs)}`).toBeLessThan(a)
+    }
+    expect(crossed).toBeGreaterThanOrEqual(10)
+    // et aucune copie d'aucune entité
+    for (const x of GHOSTS) for (const qs of copiesOf.get(x.id)!) expect(reread(qs), `${x.id} : ${listed(qs)}`).toEqual([])
+  }, 120_000)
+
+  it('relecture du 3 décembre 2026 : les Jumeaux, une distance chiffrée ne passe pas avant « jusqu’à quelle distance… ? », et la courbe « Twinteraction » est un fait à part', () => {
+    const twins = getGhost('the-twins')!
+    const facts = (text: string) => soloFacetsOf('the-twins', text).flatMap((f) => (f.object === 'double' ? f.facts : []))
+    const asked = (rank: number) => `${twins.quiz[rank].q} ${twins.quiz[rank].choices[twins.quiz[rank].answer]}`
+    // une distance chiffrée, ou demandée : la scène « à six ou sept mètres de là », le signe « … d'environ 8,48 m… », la
+    // question de portée (« Environ 2 m | 4,2 m | 8,5 m | 17 m » : la scène en écartait deux, 27 copies sur 300)
+    expect(twins.observations[1].text).toMatch(/à six ou sept mètres/u)
+    expect(facts(twins.observations[1].text)).toContain('distance')
+    expect(facts(twins.tells[0].text)).toContain('distance')
+    expect(asked(6)).toMatch(/jusqu[’']à quelle distance/u)
+    expect(facts(asked(6))).toEqual(['distance'])
+    // « à plusieurs mètres de là » ne chiffre rien : ces scènes disent « loin », elles gardent la question de portée
+    for (const i of [0, 3, 4]) {
+      expect(twins.observations[i].text, `O${i}`).toMatch(/à plusieurs mètres/u)
+      expect(facts(twins.observations[i].text), `O${i}`).toContain('loin')
+      expect(facts(twins.observations[i].text), `O${i}`).not.toContain('distance')
+    }
+    // la courbe du tableau d'activité : un fait à part (sans lui, la question recoupait tous les faits de l'objet et ne
+    // sortait que dans 15 copies sur 300)
+    expect(asked(5)).toMatch(/Twinteraction/u)
+    expect(soloFacetsOf('the-twins', asked(5))).toEqual([{ object: 'double', facts: ['courbe'], known: true }])
+    // les copies : jamais la question de portée avec une question qui chiffre la distance ; elle et la courbe sortent
+    const RANGE = 'q:auth:the-twins:6'
+    const CURVE = 'q:auth:the-twins:5'
+    const TELLS = /^q:(?:constat:the-twins:the-twins:O1|sign-of:the-twins:t0|vf:the-twins:the-twins:(?:T0|O1))$/u
+    const tens = [...copiesOf.get('the-twins')!.filter((_, j) => j % 3 !== 2), ...extraCopies(twins, 240)]
+    let told = 0
+    for (const qs of [...copiesOf.get('the-twins')!, ...extraCopies(twins, 240)]) {
+      const tells = qs.some((q) => TELLS.test(q.id))
+      if (tells) told++
+      expect(tells && qs.some((q) => q.id === RANGE), listed(qs)).toBe(false)
+    }
+    expect(told).toBeGreaterThan(20)
+    // mesuré le 7 décembre 2026 : la portée dans 242 copies de dix sur 300, la courbe dans 300
+    expect(tens.filter((qs) => qs.some((q) => q.id === RANGE)).length / tens.length).toBeGreaterThan(0.7)
+    expect(tens.filter((qs) => qs.some((q) => q.id === CURVE)).length / tens.length).toBeGreaterThan(0.9)
+  }, 120_000)
+
+  it('relecture du 3 décembre 2026 : une vitesse que la fiche donne pour X, ou à 0,1 m/s de l’une des siennes, ne s’offre jamais comme fausse', () => {
+    const asked = [...new Set(GHOSTS.flatMap((g) => asksOf('spd', g).map((a) => a.value)))].sort((a, b) => a - b)
+    // ce que la règle écarte en plus des vitesses de chasse de X (speedValues), pour les entités à qui une vitesse se
+    // demande en nombre : relevé le 7 décembre 2026, à relire quand une fiche change
+    const more: Record<string, number[]> = {}
+    for (const g of GHOSTS) {
+      if (!asksOf('spd', g).length) continue
+      const taken = neverWrong('spd', g)
+      for (const v of speedValues(g)) expect(taken(v), `${g.id} : ${v}`).toBe(true)
+      const extra = asked.filter((v) => taken(v) && !speedValues(g).has(v))
+      if (extra.length) more[g.id] = extra
+    }
+    // « environ 2,8 m/s », le maximum en ligne de vue d'une entité à 1,7 m/s, écarte les 2,75 m/s du Thayé
+    const STANDARD = ['spirit', 'wraith', 'phantom', 'poltergeist', 'banshee', 'mare', 'shade', 'demon', 'yurei', 'oni', 'yokai', 'goryo', 'myling', 'onryo', 'obake']
+    expect(more).toEqual({
+      ...Object.fromEntries(STANDARD.map((id) => [id, [2.75]])),
+      // « environ 1,15 m/s » par « Lune de sang »
+      revenant: [1.2],
+      // 1,36 m/s affaibli
+      gallu: [1.45],
+      // 1,45 et 1,96 m/s ; « environ 1,67 m/s… environ 2,25 m/s » par « Lune de sang »
+      obambo: [1.36, 1.53, 1.7, 2.21, 2.25],
+      // 2,25 m/s si tu bouges près d'elle
+      dayan: [2.21],
+      // 1,53 m/s ; « environ 2,5 m/s » au maximum en ligne de vue
+      aswang: [1.45, 2.5],
+      // 2,21 m/s vers un joueur détecté ; « 2,81 m/s » au maximum en ligne de vue
+      kormos: [2.25, 2.75],
+    })
+    // un seuil : seulement ceux que l'entité peut avoir
+    for (const g of GHOSTS) for (const v of [35, 40, 50, 60, 65, 70, 75, 80]) expect(neverWrong('san', g)(v), `${g.id} : ${v} %`).toBe(thresholds(g).has(v))
+    // et les questions composées : aucune mauvaise réponse à 0,1 m/s d'une vitesse de chasse de X, aucune des vitesses
+    // relevées ci-dessus (« 1,45 m/s » s'offrait face aux 1,53 m/s de l'Aswang dans 92 copies sur 300, « 1,36 » et
+    // « 1,53 m/s » face aux 1,45 m/s de l'Obambo, « 2,25 m/s » et « 1,70 m/s » à l'Obambo, « 2,50 m/s » à l'Aswang)
+    let wrong = 0
+    for (const x of GHOSTS) {
+      for (const qid of ids(x).filter((id) => id.startsWith('q:spd:'))) {
+        for (let r = 0; r < 60; r++) {
+          const q = soloQuestion(x, GHOSTS, qid, createRng(4242 + r * 7919))
+          if (!q) continue
+          for (const c of q.choices) {
+            if (q.correct.includes(c.id)) continue
+            const v = Number(/(\d+(?:,\d+)?)/u.exec(c.label)![1].replace(',', '.'))
+            wrong++
+            for (const own of speedValues(x)) expect(Math.abs(v - own), `${qid} : « ${c.label} » face à ${own} m/s`).toBeGreaterThan(0.1 + 1e-9)
+            expect(more[x.id] ?? [], `${qid} : « ${c.label} »`).not.toContain(v)
+          }
+        }
+      }
+    }
+    expect(wrong).toBeGreaterThan(3000)
+  }, 120_000)
 })
 
 /** D'autres copies de dix questions sur x, pour les tests qui cherchent une paire rare. */

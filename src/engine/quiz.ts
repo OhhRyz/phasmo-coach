@@ -747,6 +747,39 @@ const speedAsks = perGhost((g): NumberAsk[] => {
 
 export const asksOf = (kind: NumberKind, g: Ghost) => (kind === 'san' ? sanityAsks(g) : speedAsks(g))
 const ownValues = (kind: NumberKind, g: Ghost) => (kind === 'san' ? thresholds(g) : speedValues(g))
+/** À 0,1 m/s près, deux vitesses ne se distinguent ni à l'oreille ni de mémoire : la tolérance des signes (voir nearSpeed). */
+const SPEED_APART = 0.1
+/** Une vitesse écrite avec son unité, seule ou en suite (« environ 1,15 et 3,45 m/s », « 1,45 / 1,96 m/s »). */
+const SPEED_CITED = /(\d+(?:,\d+)?)(?=\s*(?:m\/s|(?:ou|à|et|→|-|\/)\s*[~≈]?\s*\d+(?:,\d+)?\s*m\/s))/gu
+/**
+ * Les vitesses que les lignes de vitesse d'une fiche donnent pour l'entité en plus de ses vitesses de chasse (voir
+ * speedValues) : son maximum en ligne de vue (« environ 2,5 m/s » pour l'Aswang, « environ 2,8 m/s » pour une entité
+ * standard, « 2,81 m/s » pour le Kormos), ses vitesses par météo « Lune de sang » (« environ 1,67 m/s… environ 2,25 m/s »
+ * pour l'Obambo). « 1,7 m/s » écrit tel quel sur la fiche d'une entité qui ne chasse pas à cette vitesse est la vitesse
+ * standard, citée pour comparaison (« un peu plus lente qu'une entité standard (1,7 m/s) ») : pas l'une des siennes.
+ */
+const citedSpeeds = perGhost((g): number[] => [
+  ...new Set(
+    [g.speed.summary, ...g.speed.details]
+      .flatMap((t) => [...t.matchAll(SPEED_CITED)].map((m) => Number(m[1].replace(',', '.'))))
+      .filter((v) => v !== STANDARD_SPEED),
+  ),
+])
+/**
+ * Une valeur qu'aucune question en nombres n'offre comme fausse pour g : un seuil qu'il peut avoir ; une vitesse qu'il
+ * peut avoir, ou qui en est à 0,1 m/s près. Jusqu'au 7 décembre 2026, seules ses vitesses de chasse exactes étaient
+ * écartées : « 1,45 m/s » s'offrait face aux 1,53 m/s de l'Aswang (92 copies sur 300), « 2,25 m/s » face aux 2,21 m/s
+ * du Kormos, « 1,36 » et « 1,53 m/s » face aux 1,45 m/s de l'Obambo ; et des vitesses que la fiche donne elle-même pour
+ * l'entité se disaient fausses : « 2,25 m/s » pour l'Obambo agressif (sa vitesse par « Lune de sang »), « 1,70 m/s »
+ * pour l'Obambo calme (1,67 m/s par « Lune de sang »), « 2,50 m/s » pour l'Aswang (son maximum en ligne de vue).
+ * Relevé par la relecture du 3 décembre 2026.
+ */
+export function neverWrong(kind: NumberKind, g: Ghost): (v: number) => boolean {
+  const own = ownValues(kind, g)
+  if (kind === 'san') return (v) => own.has(v)
+  const speeds = [...own, ...citedSpeeds(g)]
+  return (v) => own.has(v) || speeds.some((w) => Math.abs(v - w) <= SPEED_APART + 1e-9)
+}
 /** Les chances qu'une question tirée sur g soit `a` : une entité standard n'a la sienne que rarement. */
 const askShare = (a: NumberAsk) => a.weight / Math.max(1, asksOf(a.kind, a.g).reduce((s, x) => s + x.weight, 0))
 
@@ -754,8 +787,9 @@ const askShare = (a: NumberAsk) => a.weight / Math.max(1, asksOf(a.kind, a.g).re
  * Les mauvaises valeurs se tirent pour qu'au fil des questions chaque valeur soit proposée en proportion du
  * nombre de fois où elle est la bonne réponse (`mass`, quand on tire chaque entité une fois) : une valeur
  * rare (« 80 % », le Yokai quand on parle) est rarement proposée, « 50 % » souvent ; aucune ne se devine à sa
- * fréquence. Une valeur que l'entité peut avoir n'est jamais proposée : les poids (`weight`) s'ajustent par
- * itérations, sur un tirage simulé, pour compenser ces exclusions.
+ * fréquence. Une valeur que l'entité peut avoir n'est jamais proposée, ni une vitesse trop proche de l'une des siennes
+ * (voir neverWrong) : les poids (`weight`) s'ajustent par itérations, sur un tirage simulé, pour compenser ces
+ * exclusions.
  */
 const numberPlan = perList((all) => {
   const plan = (kind: NumberKind) => {
@@ -765,8 +799,8 @@ const numberPlan = perList((all) => {
     const values = [...mass.keys()].sort((x, y) => x - y)
     const sides = new Map(
       asks.map((a) => {
-        const own = ownValues(kind, a.g)
-        const free = values.filter((v) => !own.has(v))
+        const taken = neverWrong(kind, a.g)
+        const free = values.filter((v) => !taken(v))
         const below = free.filter((v) => v < a.value)
         const above = free.filter((v) => v > a.value)
         const counts = [0, 1, 2, 3].filter((k) => k <= below.length && 3 - k <= above.length)
@@ -2184,7 +2218,7 @@ export function nearSpeed(text: string, o: Ghost): boolean {
   const cited = [...text.matchAll(/(\d+,\d+)(?=\s*(?:m\/s|(?:ou|à|et|→|-)\s*[~≈]?\s*\d+(?:,\d+)?\s*m\/s))/gu)]
     .map((m) => Number(m[1].replace(',', '.')))
     .filter((v) => v !== 1.7)
-  return cited.some((v) => [...speedValues(o)].some((w) => Math.abs(v - w) <= 0.1 + 1e-9))
+  return cited.some((v) => [...speedValues(o)].some((w) => Math.abs(v - w) <= SPEED_APART + 1e-9))
 }
 
 /**

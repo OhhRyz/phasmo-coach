@@ -202,13 +202,13 @@
     {
       "q": "Pendant une chasse, à quelle distance un Yokai entend-il ta voix ?",
       "choices": [
-        "12 m ou moins",
+        "7,5 m ou moins",
         "5 m ou moins",
         "2,5 m ou moins",
         "10 m ou moins"
       ],
       "answer": 2,
-      "explain": "Sa distance d'écoute et de détection des appareils électroniques tombe à 2,5 m ou moins. 12 m est la distance à laquelle on entend les pas d'un Myling, 5 m la portée de vue du Kormos, 10 m la portée standard des perturbations électroniques."
+      "explain": "Sa distance d'écoute et de détection des appareils électroniques tombe à 2,5 m ou moins. 7,5 m est la portée d'un crucifix de rang 3 face à un Démon, 5 m la portée de vue du Kormos, 10 m la portée standard des perturbations électroniques."
     },
     {
       "q": "Pendant une chasse, tu parles à 5 m de l'entité, hors de sa vue, et elle vient droit sur toi. Qu'en conclus-tu ?",

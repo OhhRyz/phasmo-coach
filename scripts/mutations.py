@@ -2,18 +2,18 @@
 """Preuves par mutation des verrous de « Me tester sur X » (src/engine/solo.test.ts).
 
 Un verrou de test ne vaut que s'il échoue quand on réintroduit la faute qu'il garde. Chaque mutation ci-dessous
-réintroduit UNE faute dans le moteur (src/engine/solo.ts ou src/engine/quiz.ts), lance le ou les verrous qui doivent
-l'attraper, puis remet le fichier dans son état d'origine. Une mutation qu'aucun verrou n'attrape s'affiche
-« NON ATTRAPÉE » : le verrou est à renforcer, ou le code qu'elle touche ne sert plus.
+réintroduit UNE faute dans le moteur (src/engine/solo.ts ou src/engine/quiz.ts) ou dans une fiche (src/data/ghosts),
+lance le ou les verrous qui doivent l'attraper, puis remet le fichier dans son état d'origine. Une mutation qu'aucun
+verrou n'attrape s'affiche « NON ATTRAPÉE » : le verrou est à renforcer, ou le code qu'elle touche ne sert plus.
 
     python3 scripts/mutations.py              toutes les mutations, l'une après l'autre (une demi-minute chacune)
     python3 scripts/mutations.py n2_cold t2   celles-là seulement
     python3 scripts/mutations.py --list       leurs noms et ce qu'elles réintroduisent
     python3 scripts/mutations.py --check      chacune s'applique-t-elle encore au code (sans lancer les tests) ?
 
-À lancer sur un dépôt sans modification en cours dans src/engine/solo.ts et src/engine/quiz.ts, et seul (pas de
-build ni d'autre suite de tests en même temps). Quand une ligne du moteur change, la mutation qui la vise ne
-s'applique plus : `--check` le dit, et le texte cherché est à remettre à jour ici.
+À lancer sur un dépôt sans modification en cours dans les fichiers visés (FILES), et seul (pas de build ni d'autre
+suite de tests en même temps). Quand une ligne visée change, la mutation ne s'applique plus : `--check` le dit, et le
+texte cherché est à remettre à jour ici.
 
 Les preuves des verrous posés avant le 26 novembre 2026 (une soixantaine) vivaient dans un dossier de travail qui
 n'a pas été conservé : elles sont à réécrire ici quand les verrous concernés seront repris.
@@ -24,14 +24,26 @@ import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-FILES = {'solo': 'src/engine/solo.ts', 'quiz': 'src/engine/quiz.ts'}
+FILES = {
+    'solo': 'src/engine/solo.ts',
+    'quiz': 'src/engine/quiz.ts',
+    'twins': 'src/data/ghosts/the-twins.json',
+    'yokai': 'src/data/ghosts/yokai.json',
+    'spirit': 'src/data/ghosts/spirit.json',
+    'raiju': 'src/data/ghosts/raiju.json',
+}
 TESTS = 'src/engine/solo.test.ts'
+DATA_TESTS = 'src/data/data.test.ts'
+ENGINE_TESTS = 'src/engine/engine.test.ts'
 
 LOCK_26 = 'relecture du code du 26 novembre 2026'
 LOCK_25_TRAPS = 'relecture du 25 novembre 2026 : pas de piège'
 LOCK_25_TRUTH = 'vérification de vérité du 25 novembre 2026'
+LOCK_DEC = 'relecture du 3 décembre 2026'
+LOCK_WORTH = 'ce n’est qu’un indice » : seulement ce que la fiche prouve'
 
-# nom : (ce que la mutation réintroduit, le motif des verrous à lancer (-t), [(fichier, texte cherché, texte mis à la place)])
+# nom : (ce que la mutation réintroduit, le motif des verrous à lancer (-t), [(fichier, texte cherché, texte mis à la
+# place)], et, quand les verrous ne sont pas dans TESTS, le fichier de tests à lancer)
 MUTATIONS = {
     # ---------- les mesures (quiz.ts : MEASURE, measuresOf, sharesMeasure) ----------
     'n_list': (
@@ -204,6 +216,107 @@ MUTATIONS = {
         'c. une entité « normale »',
         [('solo', 'const SOLO_STANDARD = { san: 1, spd: 1, authored: 1 } as const', 'const SOLO_STANDARD = { san: 0.08, spd: 0.08, authored: 0.5 } as const')],
     ),
+    # ---------- la relecture indépendante du 3 décembre 2026 : le moteur ----------
+    'r3_kormos': (
+        'le Kormos : « immobile, il ne te voit pas » et « il ne te voit que si tu bouges » redeviennent deux objets (le même fait, deux fois par copie)',
+        LOCK_DEC,
+        [(
+            'solo',
+            r"['vue', /immobil|(?<!\p{L})figé|sans bouger|(?<!\p{L})(?:voi[rt]|vois|aveugle)(?!\p{L})|(?:ligne|pleine) de vue|en pleine vue/iu],",
+            r"['immobile', /immobil|(?<!\p{L})figé|sans bouger|en pleine vue/iu], ['vue', /(?<!\p{L})(?:voi[rt]|vois|aveugle)(?!\p{L})|(?:ligne|pleine) de vue/iu],",
+        )],
+    ),
+    'r3_points': (
+        '« environ 15 points » de santé mentale ne se lit plus « 15 % » (la scène du Yurei avant la question du chiffre)',
+        LOCK_DEC,
+        [('solo', '  for (const m of text.matchAll(POINTS)) keys.add(`${who}|${m[1]} %`)\n', '')],
+    ),
+    'r3_reread': (
+        'une bonne réponse se relit mot pour mot dans le corrigé d’une question placée avant elle (le Spectre : « il se déplace comme les autres entités »)',
+        LOCK_DEC,
+        [('solo', '    if (reread(a, b)) return true\n', '')],
+    ),
+    'r3_six': (
+        'les Jumeaux : une distance écrite en lettres (« à six ou sept mètres ») n’est plus une distance, la scène repasse avant la question de portée',
+        LOCK_DEC,
+        [('solo', r"|(?<!\p{L})(?:deux|trois|quatre|cinq|six|sept|huit|neuf|dix|douze|quinze|vingt) (?:ou \p{L}+ )?mètres?(?!\p{L})|distance/iu],", '|distance/iu],')],
+    ),
+    'r3_several': (
+        'les Jumeaux : « à plusieurs mètres de là » compte de nouveau pour une distance chiffrée (la question de portée sort d’une copie sur deux)',
+        LOCK_DEC,
+        [
+            ('solo', r"|(?<!\p{L})(?:deux|trois|quatre|cinq|six|sept|huit|neuf|dix|douze|quinze|vingt) (?:ou \p{L}+ )?mètres?(?!\p{L})|distance/iu],", r'|(?<!\p{L})mètres?(?!\p{L})|distance/iu],'),
+            ('solo', r"['loin', /(?<!\p{L})loin(?!\p{L})|plusieurs mètres|portée étendue", r"['loin', /(?<!\p{L})loin(?!\p{L})|portée étendue"),
+        ],
+    ),
+    'r3_curve': (
+        'les Jumeaux : la courbe « Twinteraction » n’est plus un fait à part (sa question recoupe tout l’objet et ne sort presque plus)',
+        LOCK_DEC,
+        [('solo', "      ['courbe', /twinteraction|tableau d[’']activité/iu],\n", '')],
+    ),
+    'r3_near': (
+        'une vitesse à moins de 0,1 m/s de celle de X s’offre de nouveau comme fausse (« 1,45 m/s » face aux 1,53 m/s de l’Aswang)',
+        LOCK_DEC,
+        [('quiz', 'const SPEED_APART = 0.1', 'const SPEED_APART = 0')],
+    ),
+    'r3_cited': (
+        'une vitesse que la fiche donne pour X s’offre de nouveau comme fausse (« 2,25 m/s » à l’Obambo, « 2,50 m/s » à l’Aswang)',
+        LOCK_DEC,
+        [('quiz', 'const speeds = [...own, ...citedSpeeds(g)]', 'const speeds = [...own]')],
+    ),
+    'r3_alone': (
+        'le corrigé d’un indice redit « À lui seul, il n’écarte pas les autres entités » (faux d’un indice qui en écarte)',
+        LOCK_WORTH,
+        [('solo', "${de(x.name)}, pas une confirmation.`\n", "${de(x.name)}, pas une confirmation. À lui seul, il n’écarte pas les autres entités.`\n")],
+    ),
+    'r3_why': (
+        'le corrigé d’un indice que presque toutes les entités donnent redit « un simple indice de l’Esprit » au lieu de ce que la fiche explique',
+        LOCK_WORTH,
+        [('solo', '      : o.why\n        ? `Non, ça ne suffit pas.${why}`\n        : `Non${NNBSP}', '      : `Non${NNBSP}')],
+    ),
+    # ---------- la relecture indépendante du 3 décembre 2026 : les fiches ----------
+    'd3_comma_twins': (
+        'les Jumeaux : « Environ 8,5 m » redevient la seule réponse à virgule',
+        'la seule valeur à virgule',
+        [('twins', '"Environ 4,2 m"', '"Environ 4 m"')],
+        DATA_TESTS,
+    ),
+    'd3_comma_yokai': (
+        'le Yokai : « 2,5 m ou moins » redevient la seule réponse à virgule',
+        'la seule valeur à virgule',
+        [('yokai', '"7,5 m ou moins"', '"12 m ou moins"')],
+        DATA_TESTS,
+    ),
+    'd3_near_twins': (
+        'les Jumeaux : « 1,45 m/s ou 1,96 m/s » s’offre de nouveau face à « 1,5 m/s ou 1,9 m/s »',
+        'à moins de 5 % de la bonne',
+        [('twins', '"0,4 m/s ou 3,0 m/s"', '"1,45 m/s ou 1,96 m/s"')],
+        DATA_TESTS,
+    ),
+    'd3_max_twins': (
+        'les Jumeaux : « Environ 3,14 m/s » s’offre de nouveau face à « Environ 3,0 m/s »',
+        'à moins de 5 % de la bonne',
+        [('twins', '"Environ 2,6 m/s"', '"Environ 3,14 m/s"')],
+        DATA_TESTS,
+    ),
+    'd3_delay_spirit': (
+        'l’Esprit : « Dans les 30 s » (à moitié vrai) s’offre de nouveau face à « Dans les 60 s »',
+        'un délai plus court que le bon',
+        [('spirit', '"Dans les 80 s"', '"Dans les 30 s"')],
+        DATA_TESTS,
+    ),
+    'd3_torch_raiju': (
+        'le Raiju : « la lampe torche que tu tiens », qui le fait accélérer aussi, redevient une mauvaise réponse',
+        'aucune mauvaise réponse ne se sert d’un appareil du joueur',
+        [('raiju', '"Allumer puis éteindre la lumière de la pièce"', '"Allumer puis éteindre la lampe torche que tu tiens"')],
+        DATA_TESTS,
+    ),
+    'd3_why_spirit': (
+        'l’Esprit : le corrigé du tas de sel écarte une entité que sa fiche n’écarte pas',
+        'un simple indice que presque toutes les entités donnent',
+        [('spirit', "cela écarte le Spectre, sans désigner l'Esprit.", "cela écarte le Spectre et le Gallu, sans désigner l'Esprit.")],
+        ENGINE_TESTS,
+    ),
 }
 
 
@@ -227,13 +340,14 @@ def mutated(name, originals):
 
 
 def run(name, originals):
-    doc, pattern, _ = MUTATIONS[name]
+    doc, pattern, _, *where = MUTATIONS[name]
+    tests = where[0] if where else TESTS
     after = mutated(name, originals)
     changed = [k for k in originals if after[k] != originals[k]]
     try:
         for k in changed:
             write(k, after[k])
-        done = subprocess.run(['npx', 'vitest', 'run', TESTS, '-t', pattern], cwd=ROOT, capture_output=True, text=True)
+        done = subprocess.run(['npx', 'vitest', 'run', tests, '-t', pattern], cwd=ROOT, capture_output=True, text=True)
         text = done.stdout + done.stderr
     finally:
         for k in changed:
@@ -254,8 +368,8 @@ def run(name, originals):
 
 def main(args):
     if args == ['--list']:
-        for name, (doc, pattern, _) in MUTATIONS.items():
-            print(f'{name:11s} {doc}  [{pattern}]')
+        for name, (doc, pattern, *_) in MUTATIONS.items():
+            print(f'{name:14s} {doc}  [{pattern}]')
         return 0
     originals = {k: read(k) for k in FILES}
     if args == ['--check']:

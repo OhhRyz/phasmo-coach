@@ -32,7 +32,11 @@ export interface Observation {
   text: string
   kind: ObservationKind
   strength: ObservationStrength
-  /** pourquoi l'observation désigne l'entité (voir ConfirmationTest.why) */
+  /**
+   * Pourquoi l'observation désigne l'entité (voir ConfirmationTest.why). Sur un simple indice que presque toutes les
+   * entités donnent (« Ton tas de sel a été perturbé », sur la fiche de l'Esprit) : ce qu'il écarte, et qu'il ne
+   * désigne pas l'entité. C'est alors tout le corrigé de « est-ce que ça suffit ? » (voir observationSeeds, solo.ts).
+   */
   why?: string
   /** observation visible seulement si cette preuve est présente dans la partie (ex. Goryo et D.O.T.S) */
   requires?: EvidenceId

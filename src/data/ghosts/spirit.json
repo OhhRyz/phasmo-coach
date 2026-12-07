@@ -137,17 +137,20 @@
     {
       "text": "Ton tas de sel a été perturbé : l'entité a marché dedans.",
       "kind": "interaction",
-      "strength": "hint"
+      "strength": "hint",
+      "why": "Presque toutes les entités marchent dans le sel : cela écarte le Spectre, sans désigner l'Esprit."
     },
     {
       "text": "Pendant la chasse, l'entité clignote de façon tout à fait ordinaire : ni presque invisible, ni plus visible que d'habitude.",
       "kind": "hunt",
-      "strength": "hint"
+      "strength": "hint",
+      "why": "La plupart des entités clignotent ainsi : cela écarte le Fantôme, l'Oni et le Deogen, sans désigner l'Esprit."
     },
     {
       "text": "Tu prends l'entité en photo pendant un événement : elle reste visible et apparaît bien sur la photo, classée comme photo de l'entité dans le journal.",
       "kind": "event",
-      "strength": "hint"
+      "strength": "hint",
+      "why": "Presque toutes les entités apparaissent sur une photo : cela écarte le Fantôme, sans désigner l'Esprit."
     }
   ],
   "quiz": [
@@ -230,7 +233,7 @@
     },
     {
       "q": "Test du double encensement : pour confirmer l'Esprit, dans quel délai après le second encens la chasse doit-elle arriver ?",
-      "choices": ["Dans les 30 s", "Dans les 100 s", "Dans les 60 s", "Dans les 120 s"],
+      "choices": ["Dans les 80 s", "Dans les 100 s", "Dans les 60 s", "Dans les 120 s"],
       "answer": 2,
       "explain": "Après le second encens, une entité standard ne peut pas rechasser avant 90 s, et un Démon, le plus rapide, avant 60 s. Une chasse dans les 60 s qui suivent désigne donc l'Esprit."
     }

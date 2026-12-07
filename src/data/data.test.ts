@@ -386,6 +386,60 @@ describe('QCM rédigés : des réponses de même forme', () => {
     }
   })
 
+  it('ne fait pas de la bonne réponse la seule valeur à virgule, ni la seule sans', () => {
+    // « Environ 2 m | Environ 4 m | Environ 8,5 m | Environ 17 m » : quand seule la valeur change, la seule à virgule a l'air
+    // de la vraie valeur du jeu, relevée au dixième, parmi trois nombres ronds (les Jumeaux et le Yokai « 2,5 m ou moins »
+    // jusqu'au 7 décembre 2026, relecture du 3 décembre). Une mauvaise réponse peut l'être : c'est la valeur d'une autre
+    // entité (« 2,5 m », l'ouïe du Yokai, sur la fiche du Myling).
+    const DECIMAL = /\d,\d/
+    let odd = 0
+    for (const q of all) {
+      if (new Set(q.choices.map(shape)).size !== 1) continue
+      const choices = q.choices.map(plain)
+      const n = choices.length
+      const k = choices.filter((c) => DECIMAL.test(c)).length
+      if (k !== 1 && !(n > 2 && k === n - 1)) continue
+      odd++
+      expect(DECIMAL.test(choices[q.answer]) === (k === 1), `${label(q)} (virgule : ${k}/${n})`).toBe(false)
+    }
+    // la règle a de quoi mordre : des questions où une seule réponse porte une virgule, il y en a
+    expect(odd).toBeGreaterThanOrEqual(3)
+  })
+
+  it('n’offre pas, comme fausse, une valeur à moins de 5 % de la bonne', () => {
+    // « 1,5 m/s ou 1,9 m/s » contre « 1,45 m/s ou 1,96 m/s » : la fiche dit « environ 1,5 m/s… environ 1,9 m/s », la mauvaise
+    // réponse était à moitié vraie ; « Environ 3,0 m/s » contre « Environ 3,14 m/s » de même (les Jumeaux, jusqu'au
+    // 7 décembre 2026, relecture du 3 décembre). Quand seule la valeur change, chaque mauvaise réponse s'écarte de la bonne
+    // de plus de 5 % sur l'une au moins de ses valeurs.
+    const numbers = (c: string) => [...plain(c).matchAll(/\d+(?:,\d+)?/g)].map((m) => Number(m[0].replace(',', '.')))
+    let seen = 0
+    for (const q of all) {
+      if (new Set(q.choices.map(shape)).size !== 1) continue
+      const right = numbers(q.choices[q.answer])
+      if (!right.length) continue
+      seen++
+      q.choices.forEach((c, i) => {
+        if (i === q.answer) return
+        const far = numbers(c).some((v, k) => Math.abs(v - right[k]) > 0.05 * right[k])
+        expect(far, `${label(q)} (« ${c} » contre « ${q.choices[q.answer]} »)`).toBe(true)
+      })
+    }
+    expect(seen).toBeGreaterThanOrEqual(60)
+  })
+
+  it('n’offre pas, comme faux, un délai plus court que le bon quand la question demande « dans quel délai »', () => {
+    // « pour confirmer l'Esprit, dans quel délai après le second encens la chasse doit-elle arriver ? Dans les 60 s » : une
+    // chasse « dans les 30 s » le confirme aussi (réponse à moitié vraie, jusqu'au 7 décembre 2026). Un délai plus long,
+    // lui, est faux : à 70 s, ce peut être un Démon.
+    const WITHIN = /^Dans les (\d+) s$/u
+    const deadlines = all.filter((q) => q.choices.every((c) => WITHIN.test(plain(c))))
+    expect(deadlines.map((q) => q.id)).toEqual(['spirit#7'])
+    for (const q of deadlines) {
+      const [right, ...wrong] = [q.choices[q.answer], ...q.choices.filter((_, i) => i !== q.answer)].map((c) => Number(WITHIN.exec(plain(c))![1]))
+      for (const w of wrong) expect(w, label(q)).toBeGreaterThan(right)
+    }
+  })
+
   it('n’isole aucune réponse par sa structure', () => {
     for (const q of all) {
       // des valeurs nues (« 50 % », « 1,7 m/s ») : seule la valeur change
@@ -644,5 +698,28 @@ describe('QCM rédigés : aucun motif d’une question à l’autre', () => {
     }
     expect(rightIn.size).toBeGreaterThanOrEqual(GHOSTS.length / 2)
     for (const [id, ids] of rightIn) expect(wrongIn.has(id), `${id}, bonne réponse de ${ids.join(', ')}, n'est jamais une mauvaise réponse`).toBe(true)
+  })
+})
+
+/**
+ * Une mauvaise réponse qui serait juste, d'après la fiche même de l'entité : les cas trouvés à la relecture, un par test
+ * (les valeurs trop proches de la bonne ont leur règle plus haut).
+ */
+describe('QCM rédigés : aucune mauvaise réponse n’est juste', () => {
+  it('Raiju : face au test de l’appareil posé au sol, aucune mauvaise réponse ne se sert d’un appareil du joueur', () => {
+    // « Allumer puis éteindre la lampe torche que tu tiens » fait accélérer un Raiju tout autant (mauvaise réponse
+    // jusqu'au 7 décembre 2026, relecture du 3 décembre) : la fiche dit « Seul l'équipement électronique du joueur compte,
+    // qu'il soit posé ou tenu en main ». Les lumières de la maison, elles, ne comptent pas.
+    const raiju = GHOSTS.find((g) => g.id === 'raiju')!
+    const q = raiju.quiz.find((x) => /façon la plus sûre de vérifier/u.test(plain(x.q)))!
+    expect(q).toBeDefined()
+    const GEAR = /lampe|caméra|lecteur|détecteur|projecteur|appareil|micro|capteur|EMF|D\.O\.T\.S|électroni/iu
+    expect(plain(q.choices[q.answer])).toMatch(/appareil posé au sol/u)
+    q.choices.forEach((c, i) => {
+      if (i !== q.answer) expect(plain(c), c).not.toMatch(GEAR)
+    })
+    const sheet = plain([...raiju.tells, ...raiju.behaviors, ...raiju.abilities].map((t) => t.text).join(' '))
+    expect(sheet).toMatch(/Seul l'équipement électronique du joueur compte/u)
+    expect(plain(q.explain)).toMatch(/Les lumières de la maison ne comptent pas/u)
   })
 })

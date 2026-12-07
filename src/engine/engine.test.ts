@@ -2626,8 +2626,33 @@ describe('Esprit : le double encensement s’explique dans la correction', () =>
 
   it('l’explication ne fait que reprendre les délais de la fiche (180 s, 90 s, 60 s), sans en inventer', () => {
     const whys = [...spirit.confirmationTests, ...spirit.observations].map((t) => t.why).filter((w): w is string => !!w)
-    expect(whys.length).toBe(3)
+    // les trois explications du double encensement ; les trois autres (ci-dessous) ne citent aucun délai
+    expect(whys.filter((w) => /\d+ s\b/.test(plainly(w))).length).toBe(3)
     const facts = plainly([spirit.summary, ...spirit.keyTells, ...spirit.confirmationTests.map((t) => t.text), ...spirit.confusions.map((c) => c.why)].join(' '))
     for (const w of whys) for (const [n] of plainly(w).matchAll(/\d+ s\b/g)) expect(facts, n).toContain(n)
+  })
+
+  it('un simple indice que presque toutes les entités donnent dit ce qu’il écarte, et la fiche de l’entité écartée le dit aussi', () => {
+    // « Ton tas de sel a été perturbé » n'est pas « un simple indice de l'Esprit » : presque toutes les entités marchent
+    // dans le sel. Le corrigé de « est-ce que ça suffit ? » dit donc ce que l'observation écarte (relecture du 3 décembre
+    // 2026), et rien que les fiches ne disent : chaque entité nommée, sa fiche à l'appui
+    const backed: [RegExp, [string, RegExp][]][] = [
+      [/tas de sel a été perturbé/u, [['wraith', /Ne perturbe jamais le sel/u]]],
+      [/clignote de façon tout à fait ordinaire/u, [['phantom', /Presque invisible en chasse/u], ['oni', /Plus visible en chasse/u], ['deogen', /plus visible que la normale pendant les chasses/u]]],
+      [/apparaît bien sur la photo/u, [['phantom', /n’apparaît pas sur la photo/u]]],
+    ]
+    const hints = spirit.observations.filter((o) => o.strength !== 'definitive' && o.why)
+    expect(hints).toHaveLength(backed.length)
+    for (const o of hints) {
+      const named = backed.find(([re]) => re.test(plainly(o.text)))?.[1]
+      expect(named, o.text).toBeDefined()
+      const why = plainly(o.why!)
+      // le corrigé nomme ces entités-là, et aucune autre
+      const cited = GHOSTS.filter((g) => g.id !== spirit.id && namesGhost(why, g)).map((g) => g.id)
+      expect(cited.sort(), why).toEqual(named!.map(([id]) => id).sort())
+      for (const [id, re] of named!) expect(plainly(getGhost(id)!.keyTells.join(' · ')).replace(/'/g, '’'), `${id} : ${re}`).toMatch(re)
+      // et il dit que l'observation ne désigne pas l'Esprit
+      expect(why.replace(/'/g, '’'), why).toMatch(/, sans désigner l’Esprit\.$/u)
+    }
   })
 })

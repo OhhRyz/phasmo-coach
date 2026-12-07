@@ -76,9 +76,9 @@
   "quiz": [
     {
       "q": "Quelles sont les deux vitesses de base possibles des Jumeaux en chasse ?",
-      "choices": ["1,7 m/s ou 2,5 m/s", "1,45 m/s ou 1,96 m/s", "1,5 m/s ou 1,9 m/s", "1,0 m/s ou 3,0 m/s"],
+      "choices": ["1,7 m/s ou 2,5 m/s", "0,4 m/s ou 3,0 m/s", "1,5 m/s ou 1,9 m/s", "1,0 m/s ou 3,0 m/s"],
       "answer": 2,
-      "explain": "Les Jumeaux chassent à ±0,2 m/s autour des 1,7 m/s standard. 1,7/2,5 m/s évoque le Raiju ou le Djinn, 1,45/1,96 m/s l'Obambo et 1,0/3,0 m/s le Revenant."
+      "explain": "Les Jumeaux chassent à ±0,2 m/s autour des 1,7 m/s standard. 1,7/2,5 m/s évoque le Raiju ou le Djinn, 0,4/3,0 m/s le Deogen et 1,0/3,0 m/s le Revenant."
     },
     {
       "q": "Une chasse se déroule à environ 1,9 m/s avant toute accélération en ligne de vue. Peut-il s'agir des Jumeaux ?",
@@ -100,9 +100,9 @@
     },
     {
       "q": "En ligne de vue continue, quelle vitesse maximale atteint le jumeau rapide ?",
-      "choices": ["Environ 3,14 m/s", "Environ 2,8 m/s", "Environ 3,0 m/s", "Environ 3,7 m/s"],
+      "choices": ["Environ 2,6 m/s", "Environ 2,8 m/s", "Environ 3,0 m/s", "Environ 3,7 m/s"],
       "answer": 2,
-      "explain": "Pour les Jumeaux, l'accélération en ligne de vue part de la vitesse standard : (1,7 × 1,65) + 0,2 ≈ 3,0 m/s. 3,14 m/s serait le calcul « attendu », 2,8 m/s le maximum d'une entité normale et 3,71 m/s celui du Moroï."
+      "explain": "Pour les Jumeaux, l'accélération en ligne de vue part de la vitesse standard : (1,7 × 1,65) + 0,2 ≈ 3,0 m/s, et non les 3,14 m/s qu'on attendrait. 2,6 m/s est le maximum du jumeau lent, 2,8 m/s celui d'une entité normale et 3,71 m/s celui du Moroï."
     },
     {
       "q": "Une courbe « Twinteraction » sur le tableau d'activité prouve-t-elle qu'il s'agit des Jumeaux ?",
@@ -112,9 +112,9 @@
     },
     {
       "q": "Sur une petite ou une moyenne carte, jusqu'à quelle distance les Jumeaux peuvent-ils interagir ?",
-      "choices": ["Environ 2 m", "Environ 4 m", "Environ 8,5 m", "Environ 17 m"],
+      "choices": ["Environ 2 m", "Environ 4,2 m", "Environ 8,5 m", "Environ 17 m"],
       "answer": 2,
-      "explain": "Leur portée étendue va jusqu'à environ 8,5 m sur petite et moyenne carte (environ 17 m sur grande carte), contre environ 2 m pour une entité standard."
+      "explain": "Leur portée étendue va jusqu'à environ 8,5 m sur petite et moyenne carte (environ 17 m sur grande carte), contre environ 2 m pour une entité standard (environ 4,2 m sur grande carte)."
     }
   ],
   "changes": [

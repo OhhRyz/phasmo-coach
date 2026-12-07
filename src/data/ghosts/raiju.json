@@ -104,9 +104,9 @@
     },
     {
       "q": "Pendant une chasse, quelle est la façon la plus sûre de vérifier qu'il s'agit d'un Raiju ?",
-      "choices": ["Allumer puis éteindre un appareil posé au sol", "Allumer puis éteindre la lampe torche que tu tiens", "Couper le disjoncteur en pleine chasse et observer", "Te montrer de loin pour qu'il te voie et accélère"],
+      "choices": ["Allumer puis éteindre un appareil posé au sol", "Allumer puis éteindre la lumière de la pièce", "Couper le disjoncteur en pleine chasse et observer", "Te montrer de loin pour qu'il te voie et accélère"],
       "answer": 0,
-      "explain": "Allume et éteins un appareil électronique posé au sol près de son passage : si sa vitesse monte et redescend avec l'appareil, c'est un Raiju. Posé au sol, l'appareil ne trahit pas ta position ; tenu en main, il peut te faire repérer, et un Revenant qui te détecte, ou un Kormos qui te détecte à plus de 5 m, accélère aussi."
+      "explain": "Allume et éteins un appareil électronique posé au sol près de son passage : si sa vitesse monte et redescend avec l'appareil, c'est un Raiju. Posé au sol, l'appareil ne trahit pas ta position ; tenu en main, il peut te faire repérer, et un Revenant qui te détecte, ou un Kormos qui te détecte à plus de 5 m, accélère aussi. Les lumières de la maison ne comptent pas : seul l'équipement électronique des joueurs le fait accélérer."
     },
     {
       "q": "Disjoncteur allumé, une entité passe à 2,5 m/s quand elle te voit de loin, alors qu'aucun appareil n'est allumé près d'elle. Laquelle est-ce plutôt ?",
